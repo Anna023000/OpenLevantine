@@ -1,0 +1,51 @@
+name: Publish OpenLevantine
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Assemble and check static site
+        run: |
+          set -eu
+          mkdir site
+          cp index.html coffee-tatreez.html CNAME site/
+          touch site/.nojekyll
+          for pack in dictionary.zip sounds-1.zip sounds-2.zip sounds-3.zip; do
+            unzip -qn "$pack" -d site
+          done
+          test -s site/data/heads.js
+          test -s site/data/forms.js
+          test "$(find site/data -name '*.js' | wc -l)" -eq 190
+          test "$(find site/sounds -name '*.mp3' | wc -l)" -eq 2529
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Publish website
+        id: publish
+        uses: actions/deploy-pages@v4
