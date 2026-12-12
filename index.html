@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
+<link rel="preload" href="assets/coffee-b642747b1dc4.webp" as="image">
+<link rel="preload" href="assets/embroidery-2dcc074a66c1.webp" as="image">
+<link rel="preload" href="assets/heads-942e9b2af106.bin" as="fetch" crossorigin>
+<link rel="preload" href="assets/forms-aa07507a39e2.bin" as="fetch" crossorigin>
 <title>OpenLevantine · Levantine Arabic Dictionary</title>
 <meta name="description" content="Look up spoken Levantine Arabic, explore examples and word families, and study with interactive texts and subtitles.">
 <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MCA0OCIgZmlsbD0ibm9uZSI+CjxjaXJjbGUgY3g9IjI1IiBjeT0iMTYiIHI9IjkiIGZpbGw9IiNlZmFiM2MiLz48cGF0aCBzdHJva2U9IiNmNWE1MmMiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLXdpZHRoPSIyLjUiIGQ9Ik0yNSAxdjJNMTEgNWwyIDJtLTkgNyAzIDFNMzkgNWwtMiAybTkgNy0zIDEiLz4KPHBhdGggZmlsbD0iIzgyMjEyZSIgZD0iTTQgMThjOSAwIDE3IDQgMjEgMTAgNC02IDEyLTEwIDIxLTEwdjE0Yy05IDAtMTYgMy0yMSA4LTYtNi0xNC04LTIxLTh6Ii8+PHBhdGggZD0iTTIgMzdjOCAwIDE2IDMgMjMgOCA3LTUgMTUtOCAyMy04IiBzdHJva2U9IiNiYjUzNTEiIHN0cm9rZS13aWR0aD0iMy4zIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48cGF0aCBkPSJNMjUgMjl2MTAiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIyIi8+PC9zdmc+Cg==">
@@ -1937,10 +1941,16 @@ function studyClick(a,v,b){
 }
 // The initial word cards use a small subset of the original rows, with stable IDs.
 // No network request is necessary to display the home page or start typing.
-const assetsOL={"heads":"assets/heads-c4913d91d5e1.bin","forms":"assets/forms-22f5d1d6ae9a.bin","watch":"assets/season-4e406f59bf40.json"};
+const assetsOL={"heads":"assets/heads-942e9b2af106.bin","forms":"assets/forms-aa07507a39e2.bin","watch":"assets/season-4e406f59bf40.json"};
 let lexReady=false,lexFailed=false,lexRequest=null,watchRequest=null;
 let lastSubmit=null, composingOL=false;
-const pauseIndex=()=>new Promise(resolve=>setTimeout(resolve,0));
+// Browser timer throttling can hold background tabs for seconds per slice.
+const pauseIndex=()=>new Promise(resolve=>{
+ if(typeof MessageChannel==='undefined'){setTimeout(resolve,0);return}
+ const {port1,port2}=new MessageChannel();
+ port1.onmessage=()=>{port1.close();port2.close();resolve()};
+ port2.postMessage(0)
+});
 const waitText=(text,retry='')=>'<span role="status" class="hint">'+text+
  (retry?' <button class="textBtn" data-act="'+retry+'">Try again</button>':'')+'</span>';
 function waitForDictionary(){
@@ -1963,8 +1973,15 @@ async function readIndexFile(key){
   if(!r.ok)throw Error(String(r.status));
   const data=await r.blob();
   const start=new Uint8Array(await data.slice(0,2).arrayBuffer());
-  if(start[0]===31&&start[1]===139)return await new Response(data.stream().pipeThrough(new DecompressionStream('gzip'))).json();
-  return JSON.parse(await data.text())
+  const packed=start[0]===31&&start[1]===139?
+   await new Response(data.stream().pipeThrough(new DecompressionStream('gzip'))).json():
+   JSON.parse(await data.text());
+  if(key==='heads'){
+   if(packed.length!==7||packed.some(col=>col.length!==heads.length))throw Error('Invalid columns');
+   return packed[0].map((_,i)=>packed.map(col=>col[i]))
+  }
+  if(packed.length!==3||packed[1].length!==heads.length)throw Error('Invalid variants');
+  return packed
  }catch(e){return loadOriginal(key)}
 }
 async function buildLexicon(){
@@ -1979,11 +1996,24 @@ async function buildLexicon(){
   byLetter.get(initialForms[a[0]]||a[0])?.push({i});
   if(i%256===255&&performance.now()-slice>8){await pauseIndex();slice=performance.now()}
  }
- let count=0;
- for(const k of Object.keys(forms)){
-  const key=norm(k);
-  for(const i of forms[k])put(aliases,key,i);
-  if(++count%512===0&&performance.now()-slice>8){await pauseIndex();slice=performance.now()}
+ if(Array.isArray(forms)){
+  const [changes,rows,order]=forms;
+  for(let i=0;i<rows.length;i++){
+   const word=searchData[i][0];
+   for(const code of rows[i]){
+    const [left,right,before,after]=changes[code];
+    put(aliases,before+word.slice(left,word.length-right)+after,i)
+   }
+   if(i%128===127&&performance.now()-slice>8){await pauseIndex();slice=performance.now()}
+  }
+  for(const [key,values] of Object.entries(order))aliases.set(key,values)
+ }else{
+  let count=0;
+  for(const k of Object.keys(forms)){
+   const key=norm(k);
+   for(const i of forms[k])put(aliases,key,i);
+   if(++count%512===0&&performance.now()-slice>8){await pauseIndex();slice=performance.now()}
+  }
  }
  delete OL.forms;
  lexReady=true;
