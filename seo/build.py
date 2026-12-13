@@ -5,6 +5,7 @@ from html import escape
 import json
 from pathlib import Path
 import re
+from shutil import copyfile
 from urllib.parse import quote, unquote, urlsplit
 import unicodedata
 from xml.etree import ElementTree as ET
@@ -85,7 +86,7 @@ def page(origin, url, title, summary, content, breadcrumb=''):
 <a class="skip" href="#content">Skip to content</a>
 <header class="mast"><div class="container">
 <a class="brand" href="/">OpenLevantine</a>
-<nav aria-label="Main"><a href="/">Search</a><a href="/dictionary/">Browse</a><a href="/guides/">Guides</a></nav>
+<nav aria-label="Main"><a href="/">Search</a><a href="/dictionary/">Browse</a><a href="/guides/">Guides</a><a href="/blog/">Blog</a></nav>
 </div></header>
 <main id="content" class="container">
 {breadcrumb}
@@ -300,6 +301,64 @@ def guide_pages(write, guides, groups):
           '<h1>Levantine Arabic Usage Guides</h1><ul class="guide-list">' + ''.join(listing) + '</ul>')
 
 
+def blog_article(post):
+    def contents_item(section):
+        item = link('#blog-' + section['id'], escape(section['label']))
+        if resources := section.get('resources'):
+            item += '<ul>' + ''.join(contents_item(resource) for resource in resources) + '</ul>'
+        return '<li>' + item + '</li>'
+
+    def section_html(section, level):
+        body = '\n'.join(section.get('body', []))
+        body += '\n'.join(section_html(resource, level + 1) for resource in section.get('resources', []))
+        return (f'<section id="blog-{escape(section["id"])}">'
+                f'<h{level}>{escape(section["title"])}</h{level}>{body}</section>')
+
+    contents = ''.join(contents_item(section) for section in post['sections'])
+    body = '\n'.join(section_html(section, 2) for section in post['sections'])
+    return ('<div class="blogPage"><div class="blogColumns"><aside class="blogContents" aria-label="On this page">'
+            f'<p>On this page</p><ul>{contents}</ul></aside>'
+            f'<article class="blogArticle"><h1>{escape(post["title"])}</h1>{body}</article></div></div>')
+
+
+def study_nav(blog=False):
+    prefix = '/' if blog else ''
+    tabs = ''.join(f'<a href="{prefix}#{route}">{title}</a>'
+                   for route, title in [('dictionary', 'Dictionary'), ('watch', 'Watch'), ('read', 'Read')])
+    active = ' aria-current="page"' if blog else ''
+    return f'<nav aria-label="Study tools">{tabs}<a href="/blog/"{active}>Blog</a></nav>'
+
+
+def write_blog(site, origin, post):
+    # Reuse the app shell, including its logo, navigation, and settings dialogs.
+    html = (site / 'index.html').read_text(encoding='utf-8')
+    title = escape(post['title'] + ' | OpenLevantine')
+    summary = escape(post['summary'])
+    url = escape(origin + '/blog/')
+    html = html.replace(f'<title>{escape(SITE_TITLE)}</title>', f'<title>{title}</title>', 1)
+    html = html.replace(f'content="{escape(SITE_TITLE)}"', f'content="{title}"', 1)
+    html = html.replace(f'content="{escape(SITE_DESC)}"', f'content="{summary}"', 2)
+    html = html.replace(f'content="{escape(origin)}/"', f'content="{url}"', 1)
+    html = html.replace(f'rel="canonical" href="{escape(origin)}/"', f'rel="canonical" href="{url}"', 1)
+    html = re.sub(r'^<link rel="preload"[^>]*>\n', '', html, flags=re.M)
+    html = html.replace('</head>', '<link rel="stylesheet" href="/blog/style.css">\n</head>', 1)
+    html = html.replace('href="#dictionary" class="logo"', 'href="/#dictionary" class="logo"', 1)
+    html = html.replace(study_nav(), study_nav(blog=True), 1)
+    html = re.sub(r'<main id="main">.*?</main>', lambda _: '<main id="main">' + blog_article(post) + '</main>', html, count=1, flags=re.S)
+    # The article is static. Its anchor links should not start the dictionary router.
+    html = html.replace("window.addEventListener('hashchange',renderPage);", '', 1)
+    html = html.replace('if(hash===location.hash){e.preventDefault();renderPage()}', '', 1)
+    html = html.replace('renderPage();\nloadLexicon();', '', 1)
+    directory = site / 'blog'
+    directory.mkdir()
+    (directory / 'index.html').write_text(html, encoding='utf-8')
+    (directory / 'style.css').write_bytes((HERE / 'blog.css').read_bytes())
+    media = directory / 'media'
+    media.mkdir()
+    for name in ('hob_image.png', 'playaling_image.png', 'speaking_image.png', 'speaking_image2.png'):
+        copyfile(HERE / name, media / name)
+
+
 def update_home(site, origin):
     path = site / 'index.html'
     html = path.read_text(encoding='utf-8')
@@ -315,8 +374,11 @@ def update_home(site, origin):
     # Keep the same title once the interactive router renders the landing page.
     title = json.dumps(SITE_TITLE, ensure_ascii=False)
     replace(r"document\.title='OpenLevantine · '\+\(route==='dictionary'\?'Levantine Arabic Dictionary':route==='watch'\?'Watch':'Read'\);",
+            "$('nav').innerHTML+='<a href=\"/blog/\">Blog</a>';\n "
             f"document.title=route==='dictionary'?{title}:'OpenLevantine · '+(route==='watch'?'Watch':'Read');")
     replace(r"document\.title='OpenLevantine · Levantine Arabic Dictionary';", f'document.title={title};')
+    replace('<nav aria-label="Study tools"></nav>', study_nav())
+    replace(r'/\* /OL-styles \*/', '@media(max-width:420px){nav,header:has(#quick:not(:empty)) nav{gap:clamp(12px, 5vw, 24px)}}\n/* /OL-styles */')
     html = html.replace('<link rel="canonical"', '<meta property="og:type" content="website">\n'
                         f'<meta property="og:title" content="{escape(SITE_TITLE)}">\n'
                         f'<meta property="og:description" content="{escape(SITE_DESC)}">\n'
@@ -342,6 +404,7 @@ def build(site):
     origin = f'https://{domain}'
     groups, roots, skipped = groups_from_site(site)
     guides = json.loads((HERE / 'guides.json').read_text(encoding='utf-8'))
+    post, = json.loads((HERE / 'blog.json').read_text(encoding='utf-8'))
     guide_refs = defaultdict(list)
     for guide in guides:
         for key in guide['words']:
@@ -356,6 +419,9 @@ def build(site):
         urls.append(url)
     index_pages(write, groups)
     guide_pages(write, guides, groups)
+    update_home(site, origin)
+    write_blog(site, origin, post)
+    urls.append('/blog/')
     breadcrumb = '<p class="breadcrumb"><a href="/dictionary/">Browse dictionary</a></p>'
     for key, entries in sorted(groups.items()):
         write(word_url(key), *render_word(plain(entries[0][0][0]), entries, sounds, guide_refs[key], roots), breadcrumb)
@@ -368,8 +434,7 @@ def build(site):
     ET.ElementTree(entries).write(site / 'sitemap.xml', encoding='utf-8', xml_declaration=True)
     (site / 'robots.txt').write_text(f'User-agent: *\nDisallow:\n\nSitemap: {origin}/sitemap.xml\n', encoding='utf-8')
     (site / 'assets' / 'dictionary-pages.css').write_bytes((HERE / 'style.css').read_bytes())
-    update_home(site, origin)
-    print(f'{len(groups):,} word pages, {len(guides)} usage guides, {len(urls):,} sitemap URLs. '
+    print(f'{len(groups):,} word pages, {len(guides)} guides, one blog article, {len(urls):,} sitemap URLs. '
           f'{skipped} records without a published definition omitted.')
 
 

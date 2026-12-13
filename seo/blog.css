@@ -1,0 +1,32 @@
+#main:has(.blogPage){background:#fcf8f4}
+.blogPage{width:min(calc(100% - 2rem),63rem);margin-inline:auto;padding-block:clamp(1.3rem,4vw,2.6rem) 2.6rem;overflow-wrap:anywhere}
+.blogPage h1{margin-bottom:.75em}
+.blogPage h2{margin-top:1.3em}
+.blogPage h3{margin-top:.9em}
+.blogPage p{margin-top:.55em;line-height:1.65}
+.blogPage .blogColumns{display:grid;grid-template-columns:11rem minmax(0,1fr);gap:clamp(1rem,3vw,2.5rem);align-items:start}
+.blogPage .blogContents{position:sticky;top:1rem;margin-top:.9rem;padding:.6rem;background:white;border:1px solid var(--line);border-radius:.65rem}
+.blogPage .blogContents p{margin:0 .45rem .3rem;font-size:.85rem;font-weight:650}
+.blogPage .blogContents ul{list-style:none;padding:0;margin:0}
+.blogPage .blogContents ul ul{padding-inline-start:.65rem;font-size:.9rem}
+.blogPage .blogContents > ul > li > a{font-weight:650}
+.blogPage .blogContents a{display:block;padding:.28rem .45rem;border-radius:.3rem}
+.blogPage .blogContents a[aria-current]{background:var(--pale);font-weight:650}
+.blogPage .blogArticle section{scroll-margin-top:1.3rem}
+.blogPage .blogArticle > section+section{border-top:1px solid var(--line);margin-top:1.65rem;padding-top:.5rem}
+.blogPage .blogArticle h1+section h2{margin-top:0}
+.blogPage .blogArticle h4{margin:.85rem 0 .3rem;font-size:1rem}
+.blogPage .blogFigure{margin:1.2rem 0}
+.blogPage .blogFigure img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:.55rem}
+.blogPage .blogFigure figcaption{margin-top:.65rem;line-height:1.65}
+.blogPage .blogPricing{overflow-x:auto;margin-block:.75rem 1rem}
+.blogPage .blogPricing table{border-collapse:collapse;width:100%;min-width:26rem}
+.blogPage .blogPricing th,.blogPage .blogPricing td{padding:.45rem .55rem;border:1px solid var(--line);text-align:start;vertical-align:top}
+.blogPage .blogPricing thead th{background:#fcf8f4}
+@media(max-width:760px){
+ .blogPage .blogColumns{grid-template-columns:1fr;gap:.9rem}
+ .blogPage .blogContents{position:static;margin-top:0}
+}
+.blogPage .blogArticle ul{margin-top:.35em;padding-inline-start:1.35em}
+.blogPage .blogArticle li+li{margin-top:.35em}
+.blogPage .blogArticle{background:white;border:1px solid var(--line);border-radius:.75rem;margin-top:.9rem;padding:clamp(.95rem,4vw,1.65rem)}
