@@ -312,6 +312,11 @@ def update_home(site, origin):
 
     replace(r'<title>[^<]*</title>', f'<title>{escape(SITE_TITLE)}</title>')
     replace(r'<meta name="description" content="[^"]*">', f'<meta name="description" content="{escape(SITE_DESC)}">')
+    # Keep the same title once the interactive router renders the landing page.
+    title = json.dumps(SITE_TITLE, ensure_ascii=False)
+    replace(r"document\.title='OpenLevantine · '\+\(route==='dictionary'\?'Levantine Arabic Dictionary':route==='watch'\?'Watch':'Read'\);",
+            f"document.title=route==='dictionary'?{title}:'OpenLevantine · '+(route==='watch'?'Watch':'Read');")
+    replace(r"document\.title='OpenLevantine · Levantine Arabic Dictionary';", f'document.title={title};')
     html = html.replace('<link rel="canonical"', '<meta property="og:type" content="website">\n'
                         f'<meta property="og:title" content="{escape(SITE_TITLE)}">\n'
                         f'<meta property="og:description" content="{escape(SITE_DESC)}">\n'
