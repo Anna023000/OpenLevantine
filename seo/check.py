@@ -1,0 +1,105 @@
+"""Verify that every sitemap URL and its static links are deployable."""
+from collections import deque
+from html.parser import HTMLParser
+from pathlib import Path
+import sys
+from urllib.parse import unquote, urljoin, urlsplit
+from xml.etree import ElementTree as ET
+
+
+class Document(HTMLParser):
+    def __init__(self, path):
+        super().__init__()
+        self.links = []
+        self.anchors = set()
+        self.canonicals = []
+        self.descriptions = []
+        self.headings = 0
+        self.titles = 0
+        self.feed(path.read_text(encoding='utf-8'))
+
+    def handle_starttag(self, tag, attrs):
+        attr = dict(attrs)
+        if 'id' in attr:
+            assert attr['id'] not in self.anchors, attr['id']
+            self.anchors.add(attr['id'])
+        if tag == 'h1':
+            self.headings += 1
+        if tag == 'title':
+            self.titles += 1
+        if tag == 'link' and attr.get('rel') == 'canonical':
+            self.canonicals.append(attr['href'])
+        if tag == 'meta' and attr.get('name') == 'description':
+            self.descriptions.append(attr.get('content'))
+        if tag in {'a', 'link', 'audio', 'script', 'img'}:
+            target = attr.get('href') or attr.get('src')
+            if target:
+                self.links.append(target)
+
+
+def check(site):
+    domain = (site / 'CNAME').read_text().strip()
+    origin = f'https://{domain}'
+    sitemap = site / 'sitemap.xml'
+    root = ET.parse(sitemap).getroot()
+    namespace = '{http://www.sitemaps.org/schemas/sitemap/0.9}'
+    entries = [tag.text for tag in root.iter(f'{namespace}loc')]
+    assert entries and len(entries) == len(set(entries)) <= 50_000
+    assert sitemap.stat().st_size < 50_000_000
+    assert f'Sitemap: {origin}/sitemap.xml' in (site / 'robots.txt').read_text()
+    docs = {}
+    paths = set()
+    for url in entries:
+        parsed = urlsplit(url)
+        assert parsed.scheme == 'https' and parsed.netloc == domain and not parsed.fragment and not parsed.query, url
+        path = unquote(parsed.path)
+        assert path.endswith('/') and path not in docs, url
+        page = site / path.strip('/') / 'index.html'
+        doc = Document(page)
+        assert doc.canonicals == [url], url
+        assert doc.headings == doc.titles == len(doc.descriptions) == 1 and doc.descriptions[0], url
+        docs[path] = doc
+        paths.add(page.resolve())
+    expected = {p.resolve() for p in site.rglob('index.html')}
+    assert paths == expected, 'Each generated page needs a sitemap entry.'
+
+    edges = {}
+    for path, doc in docs.items():
+        outgoing = set()
+        for href in doc.links:
+            parsed = urlsplit(urljoin(origin + path, href))
+            if parsed.netloc != domain or parsed.scheme != 'https':
+                continue
+            target = unquote(parsed.path)
+            if target in docs:
+                fragment = unquote(parsed.fragment)
+                # The home app uses hash routing for its interactive views.
+                if fragment and target != '/':
+                    assert fragment in docs[target].anchors, (path, href)
+                outgoing.add(target)
+            else:
+                assert (site / target.lstrip('/')).is_file(), (path, href)
+        edges[path] = outgoing
+    visited, pending = {'/'}, deque(['/'])
+    while pending:
+        for target in edges[pending.popleft()] - visited:
+            visited.add(target)
+            pending.append(target)
+    assert visited == set(docs), f'{len(docs) - len(visited)} pages lack a crawlable path from the homepage.'
+
+    def body(path):
+        return (site / path.strip('/') / 'index.html').read_text(encoding='utf-8')
+
+    biddi = body('/dictionary/بدي/')
+    coffee = body('/dictionary/قهوة/')
+    assert 'I want' in biddi and '<audio' in biddi and 'Wiktionary' in biddi
+    assert 'mk-26910' in coffee and 'mk-26911' in coffee and 'coffeehouse' in coffee
+    assert 'Sources &amp; credits' in coffee and 'CC BY-SA 4.0' in coffee
+    assert '<script' not in biddi and '<script' not in coffee
+    assert body('/guides/how-to-say-i-want/').count('بدي') > 1
+    assert 'Permanent link to this entry' in body('/')
+    print(f'Checked {len(docs):,} canonical pages, static assets, and internal links.')
+
+
+if __name__ == '__main__':
+    check(Path(sys.argv[1]))

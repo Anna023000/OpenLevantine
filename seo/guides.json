@@ -1,0 +1,45 @@
+[
+  {
+    "slug": "how-to-say-i-want",
+    "title": "How to Say “I Want” in Palestinian Arabic",
+    "intro": "بدي (biddi) means “I want.” Put a noun after it to say what you want, or a verb to say what you want to do.",
+    "words": ["بدي", "بد", "قهوة", "فنجان", "مي"],
+    "body": [
+      "<h2>Use بدي with a noun or a verb</h2>",
+      "<figure class=\"example\"><div><bdi lang=\"ar\" dir=\"rtl\">بدي فنجان قهوة.</bdi></div><div class=\"pron\">biddi finjān ʔahwe.</div><figcaption>I’d like a cup of coffee.</figcaption></figure>",
+      "<figure class=\"example\"><div><bdi lang=\"ar\" dir=\"rtl\">بدي أشرب قهوة.</bdi></div><div class=\"pron\">biddi ʔašrab ʔahwe.</div><figcaption>I want to drink coffee.</figcaption></figure>",
+      "<p>In the second sentence, <bdi lang=\"ar\" dir=\"rtl\">أشرب</bdi> is the first-person form of “drink.” It follows <bdi lang=\"ar\" dir=\"rtl\">بدي</bdi> directly.</p>",
+      "<h2>Change the ending to change who wants it</h2>",
+      "<div class=\"table\"><table aria-label=\"Forms of bidd\"><thead><tr><th scope=\"col\">Arabic</th><th scope=\"col\">Pronunciation</th><th scope=\"col\">Meaning</th></tr></thead><tbody><tr><td><bdi lang=\"ar\" dir=\"rtl\">بدي</bdi></td><td>biddi</td><td>I want</td></tr><tr><td><bdi lang=\"ar\" dir=\"rtl\">بدّك</bdi></td><td>biddak / biddik</td><td>You want (to a man / to a woman)</td></tr><tr><td><bdi lang=\"ar\" dir=\"rtl\">بدّها</bdi></td><td>biddha</td><td>She wants</td></tr></tbody></table></div>",
+      "<p>Try <bdi lang=\"ar\" dir=\"rtl\">شو بدّك؟</bdi> (<i>šū biddak?</i>) for “What do you want?” See the <a href=\"/guides/shu-and-kif/\">guide to <bdi lang=\"ar\" dir=\"rtl\">شو</bdi> and <bdi lang=\"ar\" dir=\"rtl\">كيف</bdi></a> for more questions.</p>"
+    ]
+  },
+  {
+    "slug": "rah-and-rayih",
+    "title": "رح (raḥ) and رايح (rāyiḥ) in Levantine Arabic",
+    "intro": "Use رح before a verb to talk about the future. رايح can describe someone going somewhere, and it can also introduce a future action.",
+    "words": ["رح", "راح", "رايح"],
+    "body": [
+      "<h2>رح before a verb</h2>",
+      "<figure class=\"example\"><div><bdi lang=\"ar\" dir=\"rtl\">رح أحكي معه بكرة.</bdi></div><div class=\"pron\">raḥ ʔaḥki maʕo bukra.</div><figcaption>I’ll talk to him tomorrow.</figcaption></figure>",
+      "<p><bdi lang=\"ar\" dir=\"rtl\">رح</bdi> (<i>raḥ</i>) stays the same when the subject changes. The verb that follows it shows who will do the action. You may also see the future particle spelled <bdi lang=\"ar\" dir=\"rtl\">راح</bdi> (<i>rāḥ</i>). The same spelling can represent the past-tense verb “went,” so pay attention to what follows.</p>",
+      "<h2>رايح with a destination</h2>",
+      "<figure class=\"example\"><div><bdi lang=\"ar\" dir=\"rtl\">وين رايح؟</bdi></div><div class=\"pron\">wēn rāyiḥ?</div><figcaption>Where are you going? (to a man)</figcaption></figure>",
+      "<p>When talking about a person going somewhere, use <bdi lang=\"ar\" dir=\"rtl\">رايح</bdi> (<i>rāyiḥ</i>) for a man and <bdi lang=\"ar\" dir=\"rtl\">رايحة</bdi> (<i>rāyḥa</i>) for a woman. In the dictionary you’ll also find <bdi lang=\"ar\" dir=\"rtl\">رايح</bdi> listed with a future meaning before a verb.</p>"
+    ]
+  },
+  {
+    "slug": "shu-and-kif",
+    "title": "شو (šū) and كيف (kīf) in Palestinian Arabic",
+    "intro": "شو (šū, often written shu or shoo) means “what.” كيف (kīf, often written kif or keef) means “how.”",
+    "words": ["شو", "كيف", "بدي"],
+    "body": [
+      "<h2>Ask what with شو</h2>",
+      "<figure class=\"example\"><div><bdi lang=\"ar\" dir=\"rtl\">شو اسمك؟</bdi></div><div class=\"pron\">šū ismak?</div><figcaption>What’s your name? (to a man)</figcaption></figure>",
+      "<p><bdi lang=\"ar\" dir=\"rtl\">اسمك</bdi> means “your name.” To a woman, say <i>ismik</i>. The Arabic spelling stays the same when the short vowels are unwritten.</p>",
+      "<h2>Ask how with كيف</h2>",
+      "<figure class=\"example\"><div><bdi lang=\"ar\" dir=\"rtl\">كيف حالك؟</bdi></div><div class=\"pron\">kīf ḥālak?</div><figcaption>How are you? (to a man)</figcaption></figure>",
+      "<p>You can also just say <bdi lang=\"ar\" dir=\"rtl\">كيفك؟</bdi> (<i>kīfak?</i> to a man, <i>kīfik?</i> to a woman). For “What would you like?” see the <a href=\"/guides/how-to-say-i-want/\">guide to <bdi lang=\"ar\" dir=\"rtl\">بدي</bdi></a>.</p>"
+    ]
+  }
+]
