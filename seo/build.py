@@ -1,0 +1,374 @@
+"""Build crawlable dictionary and guide pages from the public Pages artifact."""
+import argparse
+from collections import defaultdict
+from html import escape
+import json
+from pathlib import Path
+import re
+from urllib.parse import quote, unquote, urlsplit
+import unicodedata
+from xml.etree import ElementTree as ET
+
+
+HERE = Path(__file__).resolve().parent
+MARKS = re.compile(r'[\u0610-\u061a\u0640\u064b-\u065f\u0670\u06d6-\u06ed\u200e\u200f]')
+ALIF = str.maketrans('أإآٱ', 'اااا')
+ALPHABET = 'ابتثجحخدذرزسشصضطظعغفقكلمنهوي'
+INITIALS = {'ء': 'ا', 'ؤ': 'و', 'ئ': 'ي', 'ة': 'ت', 'ى': 'ي', 'ی': 'ي', 'چ': 'ج'}
+LICENSE = 'https://creativecommons.org/licenses/by-sa/4.0/'
+SITE_TITLE = 'OpenLevantine – Free Levantine Arabic Dictionary'
+SITE_DESC = ('A free Levantine Arabic dictionary focused on Palestinian Arabic, with English meanings, '
+             'pronunciation, word forms and example sentences.')
+
+
+def plain(word):
+    return ' '.join(MARKS.sub('', unicodedata.normalize('NFC', word)).split())
+
+
+def slug(word):
+    # Mirror the public app’s plain() normalization. Preserve significant Arabic letters.
+    return plain(word).replace(' ', '-')
+
+
+def roman(text):
+    text = unicodedata.normalize('NFC', (text or '').replace('ː', '\u0304'))
+    for raw, displayed in [('ħ', 'ḥ'), ('ʃ', 'š'), ('tˤ', 'ṭ'), ('sˤ', 'ṣ'), ('dˤ', 'ḍ'),
+                           ('ðˤ', 'ẓ'), ('x', 'ḵ'), ('ɣ', 'ḡ'), ('ʒ', 'ž')]:
+        text = text.replace(raw, displayed)
+    return text
+
+
+def ar(word):
+    # The source also has a few words transcribed in Hebrew script.
+    language = 'he' if re.search(r'[\u0590-\u05ff]', word) else 'ar'
+    return f'<bdi lang="{language}" dir="rtl">{escape(word)}</bdi>'
+
+
+def link(url, label):
+    return f'<a href="{escape(url)}">{label}</a>'
+
+
+def credit(url, label):
+    if urlsplit(url).scheme != 'https':
+        raise ValueError(f'Expected an HTTPS attribution URL: {url}')
+    return link(url, escape(label))
+
+
+def word_url(key):
+    return '/dictionary/' + quote(key, safe='') + '/'
+
+
+def guide_url(key):
+    return '/guides/' + quote(key, safe='') + '/'
+
+
+def page(origin, url, title, summary, content, breadcrumb=''):
+    full_title = escape(title + ' | OpenLevantine')
+    canonical = escape(origin + url)
+    summary = escape(summary)
+    return f'''<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{full_title}</title>
+<meta name="description" content="{summary}">
+<link rel="canonical" href="{canonical}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="OpenLevantine">
+<meta property="og:title" content="{full_title}">
+<meta property="og:description" content="{summary}">
+<meta property="og:url" content="{canonical}">
+<link rel="stylesheet" href="/assets/dictionary-pages.css">
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="mast"><div class="container">
+<a class="brand" href="/">OpenLevantine</a>
+<nav aria-label="Main"><a href="/">Search</a><a href="/dictionary/">Browse</a><a href="/guides/">Guides</a></nav>
+</div></header>
+<main id="content" class="container">
+{breadcrumb}
+{content}
+</main>
+<footer class="container"><a href="/">OpenLevantine</a> · Palestinian and Levantine Arabic</footer>
+</body>
+</html>
+'''
+
+
+def examples(rows):
+    return ''.join(f'<figure class="example"><div>{ar(a)}</div>'
+                   + (f'<div class="pron">{escape(roman(t))}</div>' if t else '')
+                   + (f'<figcaption>{escape(e)}</figcaption>' if e else '')
+                   + '</figure>' for a, t, e, *_ in rows if a)
+
+
+def form_tables(tables, inferred):
+    blocks = []
+    for kind, rows in tables:
+        label = 'Inflection' if kind == 'inflections' else 'Conjugation'
+        lines = []
+        for row in rows:
+            cells = []
+            for value, heading, columns, row_count in row:
+                tag = 'th' if heading else 'td'
+                cells.append(f'<{tag} colspan="{int(columns)}" rowspan="{int(row_count)}">'
+                             f'<bdi>{escape(value)}</bdi></{tag}>')
+            lines.append('<tr>' + ''.join(cells) + '</tr>')
+        blocks.append(f'<details><summary>{label}</summary><div class="table"><table aria-label="{label}">'
+                      + ''.join(lines) + '</table></div></details>')
+    if not tables:
+        people = {'1sg': 'I', '2msg': 'You (m)', '2fsg': 'You (f)', '3msg': 'He', '3fsg': 'She',
+                  '1pl': 'We', '2pl': 'You (pl)', '3pl': 'They'}
+        for record in inferred:
+            kinds = [kind for kind in ('past', 'present', 'subjunctive', 'imperative') if kind in record]
+            if not kinds:
+                continue
+            headings = ''.join(f'<th scope="col">{kind.capitalize()}</th>' for kind in kinds)
+            lines = []
+            for person, label in people.items():
+                cells = ''.join(f'<td>{ar(record[kind][person])}</td>' if record[kind].get(person) else '<td>–</td>'
+                                for kind in kinds)
+                lines.append(f'<tr><th scope="row">{label}</th>{cells}</tr>')
+            blocks.append('<details><summary>Conjugation · inferred</summary><p>Predicted from related verb patterns.</p>'
+                          f'<div class="table"><table aria-label="Inferred conjugation"><tr><th scope="col">Person</th>'
+                          + headings + '</tr>' + ''.join(lines) + '</table></div></details>')
+    return ''.join(blocks)
+
+
+def sources(maknuune, wiktionary, references, audio):
+    items = []
+    if maknuune:
+        items.append(credit('https://sites.google.com/nyu.edu/palestine-lexicon/download', 'Maknuune')
+                     + ' · © Shahd Dibas and CAMeL Lab, New York University Abu Dhabi · v1.0.1 TSV IDs '
+                     + escape(', '.join(maknuune)))
+    for urls, label in [(wiktionary, 'Revision'), (references, 'Conjugation reference')]:
+        if urls:
+            items.append('English Wiktionary contributors · ' +
+                         ' · '.join(credit(url, f'{label} {n}' if len(urls) > 1 else label)
+                                    for n, url in enumerate(urls, 1)))
+    for n, (_, _, creator, url) in enumerate(audio, 1):
+        items.append(credit(url, f'Recording {n} · Wikimedia Commons') + ' · ' + escape(creator)
+                     + ' · Unedited MP3 · ' + credit(LICENSE, 'CC BY-SA 4.0'))
+    return ('<details><summary>Sources &amp; credits</summary><ul><li>' + '</li><li>'.join(items)
+            + '</li></ul><p>OpenLevantine grouped senses, standardized transliteration and reformatted forms '
+              'and tables where applicable. Adapted dictionary content is shared under '
+            + credit(LICENSE, 'CC BY-SA 4.0') + '.</p></details>')
+
+
+def render_record(head, record, sounds, guide_refs, roots):
+    word, pron, pos, _, root, _, record_id = head
+    definitions, forms, audio, extra, maknuune, wiki, tables, inferred, refs, genders = record
+    shapes = list(dict.fromkeys((a, t, role, region, derived) for a, t, role, region, derived in forms
+                               if role != 'phrase' and (a != word or (t and t != pron))))
+    readings = {a: roman(t) for a, t, *_ in forms if t}
+    content = [f'<section class="record" id="{escape(record_id)}"><h2>{ar(word)}'
+               + (f' <span class="pron">{escape(roman(pron))}</span>' if pron else '') + '</h2>']
+    attributes = [pos, *genders]
+    content.append('<p class="muted">' + escape(' · '.join(filter(None, attributes)))
+                   + (f' · Root {ar(root.replace(".", " "))}' if root else '') + '</p>')
+    senses = [(gloss, rows) for gloss, phrase, rows in definitions if not phrase and gloss.strip()]
+    if senses:
+        content.append('<h3>Meanings</h3><ol class="senses">' + ''.join(
+            f'<li><strong>{escape(gloss)}</strong>{examples(rows)}</li>' for gloss, rows in senses) + '</ol>')
+    if extra:
+        content.append('<h3>Examples</h3>' + examples(extra))
+    for n, (filename, region, _, _) in enumerate(audio, 1):
+        if filename not in sounds:
+            raise ValueError(f'Missing audio file: {filename}')
+        label = escape(f'Recording {n}' + (f' · {region}' if region else ''))
+        content.append(f'<div class="recording"><span>{label}</span> <audio controls preload="none" '
+                       f'aria-label="{label}" src="/sounds/{quote(filename)}"></audio></div>')
+    if shapes:
+        content.append('<details><summary>Word forms</summary><ul class="forms">' + ''.join(
+            f'<li>{ar(a)} {escape(roman(t))} <span class="muted">{escape(" · ".join(filter(None, [role, region, "inferred" if derived else ""])))}</span></li>'
+            for a, t, role, region, derived in shapes) + '</ul></details>')
+    content.append(form_tables(tables, inferred))
+    phrases = [(gloss, phrase, rows) for gloss, phrase, rows in definitions if phrase and gloss.strip()]
+    if phrases:
+        items = ''.join(f'<li><strong>{ar(phrase)}</strong> <span class="pron">{escape(readings.get(phrase, ""))}</span>'
+                        f'<p>{escape(gloss)}</p>{examples(rows)}</li>' for gloss, phrase, rows in phrases)
+        content.append(f'<details><summary>Phrases ({len(phrases)})</summary><ul class="senses">{items}</ul></details>')
+    family = [key for key in roots.get(root, ()) if key != slug(word)][:8]
+    if family:
+        content.append('<h3>Word family</h3><ul class="inline">' + ''.join(
+            f'<li>{link(word_url(key), ar(key.replace("-", " ")))}</li>' for key in family) + '</ul>')
+    if guide_refs:
+        content.append('<h3>Usage guides</h3><ul>' + ''.join(
+            f'<li>{link(guide_url(item["slug"]), escape(item["title"]))}</li>' for item in guide_refs) + '</ul>')
+    content.append(sources(maknuune, wiki, refs, audio))
+    content.append(f'<p>{link("/#dictionary?id=" + quote(record_id, safe=""), "Open in interactive dictionary")}</p></section>')
+    return '\n'.join(content)
+
+
+def render_word(title_word, entries, sounds, guide_refs, roots):
+    glosses = list(dict.fromkeys(gloss for _, record in entries for gloss, phrase, _ in record[0]
+                                 if gloss.strip() and not phrase and gloss != 'see phrases'))
+    if not glosses:
+        glosses = list(dict.fromkeys(gloss for _, record in entries for gloss, _, _ in record[0] if gloss.strip()))
+    first = roman(entries[0][0][1])
+    heading = f'{title_word} ({first})' if first else title_word
+    summary = ('; '.join(glosses[:4]) or 'Pronunciation')[:145]
+    if len(summary) == 145:
+        summary = summary.rsplit(' ', 1)[0] + '…'
+    content = [f'<h1>{ar(title_word)} <span class="heading-note">in Levantine Arabic</span></h1>']
+    if len(entries) > 1:
+        content.append('<ul class="jump" aria-label="Entries">' + ''.join(
+            f'<li>{link("#" + quote(h[6], safe=""), ar(h[0]) + " " + escape(roman(h[1]) or h[2]) + " · " + escape(h[2]))}</li>'
+            for h, _ in entries) + '</ul>')
+    content.extend(render_record(h, record, sounds, guide_refs, roots) for h, record in entries)
+    return heading + ' – Meaning in Levantine Arabic', f'{heading} in Levantine Arabic. {summary}', '\n'.join(content)
+
+
+def load_data(site, name):
+    text = (site / 'data' / f'{name}.js').read_text(encoding='utf-8')
+    return json.loads(text.split('=', 1)[1].rstrip().rstrip(';'))
+
+
+def groups_from_site(site):
+    heads = load_data(site, 'heads')
+    details = [record for n in range((len(heads) + 99) // 100) for record in load_data(site, n)]
+    if not heads or len(heads) != len(details):
+        raise ValueError('Headwords and detail records must align.')
+    groups, roots = defaultdict(list), defaultdict(dict)
+    skipped = 0
+    for head, record in zip(heads, details):
+        if not any(gloss.strip() for gloss, _, _ in record[0]):
+            skipped += 1
+            continue
+        key = slug(head[0])
+        if not key or Path(key).name != key or key.startswith('.') or key == 'browse':
+            raise ValueError(f'Invalid public entry path: {key!r}')
+        if groups[key] and plain(groups[key][0][0][0]) != plain(head[0]):
+            raise ValueError(f'Colliding headwords: {key!r}')
+        groups[key].append((head, record))
+        if head[4]:
+            roots[head[4]][key] = None
+    return groups, roots, skipped
+
+
+def index_pages(write, groups):
+    buckets = defaultdict(list)
+    for key in sorted(groups, key=lambda s: (s.translate(ALIF), s)):
+        first = key[0].translate(ALIF)
+        letter = INITIALS.get(first, first)
+        buckets[letter if letter in ALPHABET else 'other'].append(key)
+    headings = [(letter, ar(letter)) for letter in ALPHABET if letter in buckets]
+    if 'other' in buckets:
+        headings.append(('other', 'Other spellings'))
+    links = ''.join(f'<li>{link("/dictionary/browse/" + quote(letter) + "/", label)} '
+                    f'<small>{len(buckets[letter]):,}</small></li>' for letter, label in headings)
+    write('/dictionary/', 'Browse the Levantine Arabic Dictionary',
+          'Browse Levantine Arabic dictionary headwords and phrases by Arabic letter.',
+          '<h1>Browse the Levantine Arabic Dictionary</h1>'
+          '<p>Select a letter to find words and phrases. You can also '
+          '<a href="/">search by English meaning, Arabic spelling or transliteration</a>.</p>'
+          f'<ul class="letters">{links}</ul>')
+    page_size = 180
+    for letter, label in headings:
+        keys = buckets[letter]
+        base = '/dictionary/browse/' + quote(letter) + '/'
+        letter_title = 'Other spellings' if letter == 'other' else f'Words starting with {letter}'
+        count = (len(keys) + page_size - 1) // page_size
+        for n in range(1, count + 1):
+            url = base if n == 1 else f'{base}{n}/'
+            pages = ' '.join(f'<span aria-current="page">{i}</span>' if i == n
+                             else link(base if i == 1 else f'{base}{i}/', str(i)) for i in range(1, count + 1))
+            items = ''.join(f'<li>{link(word_url(k), ar(plain(groups[k][0][0][0])))}</li>'
+                            for k in keys[(n - 1) * page_size:n * page_size])
+            title = letter_title + (f' · Page {n}' if count > 1 else '')
+            heading = label if letter == 'other' else f'Words starting with {label}'
+            paging = f'<nav class="pages" aria-label="Word-list pages">{pages}</nav>' if count > 1 else ''
+            write(url, title, f'{title} in the OpenLevantine dictionary.',
+                  f'<h1>{heading}</h1><ul class="word-list">{items}</ul>{paging}',
+                  '<p class="breadcrumb"><a href="/dictionary/">Browse dictionary</a></p>')
+
+
+def guide_pages(write, guides, groups):
+    listing = []
+    for guide in guides:
+        title, intro = guide['title'], guide['intro']
+        words = ''.join(f'<li>{link(word_url(key), ar(plain(groups[key][0][0][0])))}</li>' for key in guide['words'])
+        write(guide_url(guide['slug']), title, intro,
+              f'<article class="guide"><h1>{escape(title)}</h1><p class="intro">{escape(intro)}</p>'
+              + '\n'.join(guide['body']) + f'<h2>Look up the words</h2><ul class="inline">{words}</ul></article>',
+              '<p class="breadcrumb"><a href="/guides/">Usage guides</a></p>')
+        listing.append(f'<li><h2>{link(guide_url(guide["slug"]), escape(title))}</h2><p>{escape(intro)}</p></li>')
+    write('/guides/', 'Levantine Arabic Usage Guides',
+          'Learn common Palestinian and Levantine Arabic expressions with examples and dictionary links.',
+          '<h1>Levantine Arabic Usage Guides</h1><ul class="guide-list">' + ''.join(listing) + '</ul>')
+
+
+def update_home(site, origin):
+    path = site / 'index.html'
+    html = path.read_text(encoding='utf-8')
+
+    def replace(pattern, replacement):
+        nonlocal html
+        html, count = re.subn(pattern, lambda _: replacement, html, count=1)
+        if count != 1:
+            raise ValueError(f'Cannot update homepage: {pattern}')
+
+    replace(r'<title>[^<]*</title>', f'<title>{escape(SITE_TITLE)}</title>')
+    replace(r'<meta name="description" content="[^"]*">', f'<meta name="description" content="{escape(SITE_DESC)}">')
+    html = html.replace('<link rel="canonical"', '<meta property="og:type" content="website">\n'
+                        f'<meta property="og:title" content="{escape(SITE_TITLE)}">\n'
+                        f'<meta property="og:description" content="{escape(SITE_DESC)}">\n'
+                        f'<meta property="og:url" content="{escape(origin)}/">\n<link rel="canonical"', 1)
+    replace('<main id="main"></main>', '<main id="main"><section class="wrap"><h1>Levantine Arabic Dictionary</h1>'
+            f'<p>{escape(SITE_DESC)}</p></section></main>')
+    replace('<span>OpenLevantine</span><button data-act="credits">',
+            '<span>OpenLevantine</span><a href="/dictionary/">Browse dictionary</a>'
+            '<a href="/guides/">Usage guides</a><button data-act="credits">')
+    replace(r'(?:^|\n)  el\.innerHTML=full\?crumbs', '''
+  if(full&&defs.some(s=>s[0].trim())){
+   const url='/dictionary/'+encodeURIComponent(plain(head).replaceAll(' ','-'))+'/#'+encodeURIComponent(heads[i][6]);
+   add('permalink','Share this entry','<p><a href="'+esc(url)+'">Permanent link to this entry</a></p>');
+  }
+  el.innerHTML=full?crumbs''')
+    path.write_text(html, encoding='utf-8')
+
+
+def build(site):
+    domain = (site / 'CNAME').read_text(encoding='utf-8').strip()
+    if domain != 'openlevantine.org':
+        raise ValueError('Unexpected canonical domain.')
+    origin = f'https://{domain}'
+    groups, roots, skipped = groups_from_site(site)
+    guides = json.loads((HERE / 'guides.json').read_text(encoding='utf-8'))
+    guide_refs = defaultdict(list)
+    for guide in guides:
+        for key in guide['words']:
+            guide_refs[key].append(guide)
+    sounds = {path.name for path in (site / 'sounds').glob('*.mp3')}
+    urls = ['/']
+    def write(url, title, summary, content, breadcrumb=''):
+        out = site / unquote(url).strip('/') / 'index.html'
+        out.parent.mkdir(parents=True, exist_ok=True)
+        with out.open('x', encoding='utf-8') as handle:
+            handle.write(page(origin, url, title, summary, content, breadcrumb))
+        urls.append(url)
+    index_pages(write, groups)
+    guide_pages(write, guides, groups)
+    breadcrumb = '<p class="breadcrumb"><a href="/dictionary/">Browse dictionary</a></p>'
+    for key, entries in sorted(groups.items()):
+        write(word_url(key), *render_word(plain(entries[0][0][0]), entries, sounds, guide_refs[key], roots), breadcrumb)
+    if len(urls) > 50_000:
+        raise ValueError('Split the sitemap before exceeding 50,000 URLs.')
+    entries = ET.Element('urlset', xmlns='http://www.sitemaps.org/schemas/sitemap/0.9')
+    for url in urls:
+        ET.SubElement(ET.SubElement(entries, 'url'), 'loc').text = origin + url
+    ET.indent(entries)
+    ET.ElementTree(entries).write(site / 'sitemap.xml', encoding='utf-8', xml_declaration=True)
+    (site / 'robots.txt').write_text(f'User-agent: *\nDisallow:\n\nSitemap: {origin}/sitemap.xml\n', encoding='utf-8')
+    (site / 'assets' / 'dictionary-pages.css').write_bytes((HERE / 'style.css').read_bytes())
+    update_home(site, origin)
+    print(f'{len(groups):,} word pages, {len(guides)} usage guides, {len(urls):,} sitemap URLs. '
+          f'{skipped} records without a published definition omitted.')
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('site', type=Path, help='Freshly assembled public site directory')
+    build(parser.parse_args().site)
