@@ -28,7 +28,7 @@ h3 { font-size: 1.03rem; margin: 1.35em 0 .38em; }
 :lang(ar) { font-family: "Geeza Pro", "Noto Naskh Arabic", "Segoe UI", Arial, sans-serif; font-size: 1.24em; }
 .heading-note { font-size: .62em; font-weight: 550; }
 .breadcrumb, .pron, .muted { color: var(--muted); font-size: .92rem; }
-.record, .guide {
+.record, .blog-listing {
   background: var(--surface); border: 1px solid var(--line); border-radius: .75rem;
   margin-block: 1rem; padding: clamp(.95rem, 4vw, 1.65rem); scroll-margin: 1rem;
 }
@@ -47,14 +47,11 @@ summary { cursor: pointer; font-weight: 620; }
 table { border-collapse: collapse; width: 100%; margin-top: .4rem; }
 th, td { padding: .45rem .55rem; border: 1px solid var(--line); text-align: start; }
 th { background: var(--paper); }
-.letters, .word-list, .jump, .inline, .guide-list { list-style: none; padding: 0; }
+.letters, .word-list, .jump, .inline { list-style: none; padding: 0; }
 .letters, .word-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 8.8rem), 1fr)); gap: .4rem .7rem; }
 .letters small { color: var(--muted); }
 .letters a, .word-list a { display: inline-block; padding-block: .27rem; }
 .jump, .inline { display: flex; flex-wrap: wrap; gap: .4rem 1rem; }
 .pages [aria-current] { color: var(--ink); font-weight: 750; }
-.guide-list > li { border-top: 1px solid var(--line); padding-block: .75rem; }
-.guide h2 { margin-top: 1.3em; }
-.guide .intro { font-size: 1.12rem; }
 .skip { position: absolute; inset-inline-start: .5rem; top: -8rem; background: var(--surface); padding: .4rem .75rem; }
 .skip:focus { top: .5rem; }

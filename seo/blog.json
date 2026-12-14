@@ -1,18 +1,23 @@
 [
   {
-    "slug": "levantine-arabic-resources-for-beginners",
-    "title": "Online Resources for Learning Levantine Arabic — A Beginner’s Review",
-    "summary": "My take on three video platforms and two textbooks for learning spoken Levantine Arabic.",
+    "slug": "best-levantine-arabic-resources",
+    "title": "5 Best Levantine Arabic Resources for Beginners",
+    "summary": "I compare five Levantine Arabic textbooks and video platforms for beginners, with pros, cons, prices, and my pick for Palestinian Arabic self-study.",
+    "intro": [
+      "I’ve tried two textbooks and three video platforms for learning spoken Levantine Arabic. Here’s how I’d choose among them based on the dialect you want to learn, whether you’re studying on your own, and how much listening practice you need.",
+      "If you’re teaching yourself Palestinian Arabic, I’d start with J. Elihay’s Speaking Arabic. Once you know a little vocabulary, I’d add slow videos for listening practice and work up to short clips of everyday speech."
+    ],
+    "image": "levantine-arabic-resources-share.jpg",
     "sections": [
       {
         "id": "textbooks",
         "label": "Textbooks",
-        "title": "Textbooks",
+        "title": "Levantine Arabic Textbooks for Beginners",
         "resources": [
           {
             "id": "speaking-arabic",
             "label": "Speaking Arabic",
-            "title": "Speaking Arabic — A Course in Conversational Eastern Arabic (Palestinian)",
+            "title": "Speaking Arabic by J. Elihay — Palestinian Arabic for Self-Study",
             "body": [
               "<h4>Pros</h4>",
               "<ul>",
@@ -21,11 +26,11 @@
               "<li><strong>Step-by-step grammar.</strong> The four books start with simple conversations and build on what you’ve already learned.</li>",
               "</ul>",
               "<figure class=\"blogFigure\">",
-              "<img src=\"/blog/media/speaking_image.png\" width=\"1192\" height=\"1644\" loading=\"lazy\" alt=\"A page from Speaking Arabic with a dialogue and notes on the verb to be, articles, and gender agreement.\">",
+              "<img src=\"/blog/media/speaking_image.webp\" width=\"1192\" height=\"1644\" loading=\"lazy\" alt=\"A page from Speaking Arabic with a dialogue and notes on the verb to be, articles, and gender agreement.\">",
               "<figcaption>This page from one of the lessons shows how thoroughly the book explains the grammar in the dialogue.</figcaption>",
               "</figure>",
               "<figure class=\"blogFigure\">",
-              "<img src=\"/blog/media/speaking_image2.png\" width=\"1098\" height=\"150\" loading=\"lazy\" alt=\"A pronunciation note explaining why a short vowel is added between two words in the phrase meaning the big house.\">",
+              "<img src=\"/blog/media/speaking_image2.webp\" width=\"1098\" height=\"150\" loading=\"lazy\" alt=\"A pronunciation note explaining why a short vowel is added between two words in the phrase meaning the big house.\">",
               "<figcaption>I especially like the pronunciation notes. This example explains why you hear an extra vowel when two words are said together. When you’re starting out, it can be confusing to hear a familiar word sound different in the recording. The book explains what changes in connected speech and why.</figcaption>",
               "</figure>",
               "<h4>Cons</h4>",
@@ -35,12 +40,14 @@
               "</ul>",
               "<p>PDFs of the books and the accompanying audio can be found on LibGen.</p>",
               "<p><a href=\"https://minerva-books.com/en/product/speaking-arabic/\">See the four books and audio from Minerva.</a></p>"
-            ]
+            ],
+            "bestFor": "Teaching yourself Palestinian Arabic",
+            "stage": "From the start"
           },
           {
             "id": "syrian-colloquial-arabic",
             "label": "Syrian Colloquial Arabic",
-            "title": "Syrian Colloquial Arabic — A Functional Course",
+            "title": "Syrian Colloquial Arabic — Practice with a Teacher or Partner",
             "body": [
               "<h4>Pros</h4>",
               "<ul>",
@@ -52,19 +59,21 @@
               "</ul>",
               "<p>The PDF and accompanying audio are available online.</p>",
               "<p><a href=\"https://www.syrianarabic.com/\">See the book and sample chapters.</a></p>"
-            ]
+            ],
+            "bestFor": "Practicing Syrian Arabic with someone",
+            "stage": "From the start"
           }
         ]
       },
       {
         "id": "websites-channels",
-        "label": "Websites / Channels",
-        "title": "Websites / Channels",
+        "label": "Websites and channels",
+        "title": "Websites and YouTube Channels for Levantine Arabic",
         "resources": [
           {
             "id": "hob-learning",
             "label": "Hob Learning",
-            "title": "Hob Learning",
+            "title": "Hob Learning Review — Structured Video Lessons",
             "body": [
               "<h4>Pros</h4>",
               "<ul>",
@@ -76,16 +85,18 @@
               "<li><strong>Replaying a single sentence took too much rewinding.</strong> Once the conversations got faster, I needed to hear the same line several times, even at 0.5× speed. Even with Arabic and English subtitles and transliteration in Latin letters, the speech still felt too fast for me to follow in one listen. When I subscribed, I couldn’t find a way to loop a single sentence. Having to rewind manually is why I canceled.</li>",
               "</ul>",
               "<figure class=\"blogFigure\">",
-              "<img src=\"/blog/media/hob_image.png\" width=\"2024\" height=\"1398\" loading=\"lazy\" alt=\"Hob Learning’s video library, with different teachers, topics, and difficulty levels.\">",
+              "<img src=\"/blog/media/hob_image.webp\" width=\"2024\" height=\"1398\" loading=\"lazy\" alt=\"Hob Learning’s video library, with different teachers, topics, and difficulty levels.\">",
               "<figcaption>The screenshot gives you a sense of how many different teachers and types of videos there are. I really like Hob Learning and the teachers who make these videos. If they added a way to replay one sentence at a time, I’d happily subscribe again.</figcaption>",
               "</figure>",
               "<p><a href=\"https://hob-learning.com/courses\">See Hob Learning’s course list.</a></p>"
-            ]
+            ],
+            "bestFor": "Following an organized video course",
+            "stage": "Beginner to intermediate"
           },
           {
             "id": "arabic-all-the-time",
             "label": "Arabic All The Time",
-            "title": "Arabic All The Time",
+            "title": "Arabic All The Time Review — Comprehensible Input",
             "body": [
               "<h4>Pros</h4>",
               "<ul>",
@@ -100,12 +111,14 @@
               "</ul>",
               "<p>Even with those drawbacks, I still think Arabic All The Time is worth subscribing to if you want more listening practice. The videos are easy to follow, and there are so many of them that you can get a lot of practice at your level.</p>",
               "<p><a href=\"https://www.youtube.com/@ArabicAllTheTime\">Watch Arabic All The Time on YouTube.</a></p>"
-            ]
+            ],
+            "bestFor": "Building listening skills with slow speech and visual cues",
+            "stage": "Once you know some basic words"
           },
           {
             "id": "playaling",
             "label": "Playaling",
-            "title": "Playaling",
+            "title": "Playaling Review — Real Arabic Videos with Captions",
             "body": [
               "<h4>Pros</h4>",
               "<ul>",
@@ -117,18 +130,20 @@
               "<li><strong>Best as a supplement.</strong> I’d use it the same way I’d use Arabic All The Time, for extra listening practice. I’d still follow a structured course to learn the language step by step.</li>",
               "</ul>",
               "<figure class=\"blogFigure\">",
-              "<img src=\"/blog/media/playaling_image.png\" width=\"2058\" height=\"1340\" loading=\"lazy\" alt=\"Playaling’s library showing short clips from a Q&amp;A with Saint Levant.\">",
+              "<img src=\"/blog/media/playaling_image.webp\" width=\"2058\" height=\"1340\" loading=\"lazy\" alt=\"Playaling’s library showing short clips from a Q&amp;A with Saint Levant.\">",
               "<figcaption>In the screenshot, you can see how Playaling breaks an interview with Saint Levant into short clips. I like their YouTube picks because the clips have personality and give you a feel for the culture while you practice listening.</figcaption>",
               "</figure>",
               "<p><a href=\"https://playaling.com/\">Visit Playaling.</a></p>"
-            ]
+            ],
+            "bestFor": "Practicing with short clips and clickable captions",
+            "stage": "Once you’re ready for everyday speech"
           }
         ]
       },
       {
         "id": "pricing",
         "label": "Pricing",
-        "title": "Pricing",
+        "title": "How Much Do These Levantine Arabic Resources Cost?",
         "body": [
           "<p>Prices checked December 13, 2026. Prices and taxes may vary by region. Free PDFs and other materials for both textbooks are available online, and I’d encourage you to support the authors by buying a copy if you can afford it.</p>",
           "<div class=\"blogPricing\" role=\"region\" aria-label=\"Resource pricing table\" tabindex=\"0\">",

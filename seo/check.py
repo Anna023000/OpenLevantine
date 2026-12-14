@@ -1,6 +1,7 @@
 """Verify that every sitemap URL and its static links are deployable."""
 from collections import deque
 from html.parser import HTMLParser
+import json
 from pathlib import Path
 import sys
 from urllib.parse import unquote, urljoin, urlsplit
@@ -96,7 +97,11 @@ def check(site):
     assert 'mk-26910' in coffee and 'mk-26911' in coffee and 'coffeehouse' in coffee
     assert 'Sources &amp; credits' in coffee and 'CC BY-SA 4.0' in coffee
     assert '<script' not in biddi and '<script' not in coffee
-    assert body('/guides/how-to-say-i-want/').count('بدي') > 1
+    post, = json.loads(Path(__file__).with_name('blog.json').read_text(encoding='utf-8'))
+    blog_path = '/blog/' + post['slug'] + '/'
+    assert blog_path in edges['/blog/']
+    assert 'BlogPosting' in body(blog_path)
+    assert not (site / 'guides').exists()
     assert 'Permanent link to this entry' in body('/')
     print(f'Checked {len(docs):,} canonical pages, static assets, and internal links.')
 

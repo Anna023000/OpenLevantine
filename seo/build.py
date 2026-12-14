@@ -1,4 +1,4 @@
-"""Build crawlable dictionary and guide pages from the public Pages artifact."""
+"""Build crawlable dictionary and blog pages from the public Pages artifact."""
 import argparse
 from collections import defaultdict
 from html import escape
@@ -59,10 +59,6 @@ def word_url(key):
     return '/dictionary/' + quote(key, safe='') + '/'
 
 
-def guide_url(key):
-    return '/guides/' + quote(key, safe='') + '/'
-
-
 def page(origin, url, title, summary, content, breadcrumb=''):
     full_title = escape(title + ' | OpenLevantine')
     canonical = escape(origin + url)
@@ -86,7 +82,7 @@ def page(origin, url, title, summary, content, breadcrumb=''):
 <a class="skip" href="#content">Skip to content</a>
 <header class="mast"><div class="container">
 <a class="brand" href="/">OpenLevantine</a>
-<nav aria-label="Main"><a href="/">Search</a><a href="/dictionary/">Browse</a><a href="/guides/">Guides</a><a href="/blog/">Blog</a></nav>
+<nav aria-label="Main"><a href="/">Search</a><a href="/dictionary/">Browse</a><a href="/blog/">Blog</a></nav>
 </div></header>
 <main id="content" class="container">
 {breadcrumb}
@@ -158,7 +154,7 @@ def sources(maknuune, wiktionary, references, audio):
             + credit(LICENSE, 'CC BY-SA 4.0') + '.</p></details>')
 
 
-def render_record(head, record, sounds, guide_refs, roots):
+def render_record(head, record, sounds, roots):
     word, pron, pos, _, root, _, record_id = head
     definitions, forms, audio, extra, maknuune, wiki, tables, inferred, refs, genders, *construct = record
     shapes = list(dict.fromkeys((a, t, role, region, derived, *(note + ['', ''])[:2])
@@ -205,15 +201,12 @@ def render_record(head, record, sounds, guide_refs, roots):
     if family:
         content.append('<h3>Word family</h3><ul class="inline">' + ''.join(
             f'<li>{link(word_url(key), ar(key.replace("-", " ")))}</li>' for key in family) + '</ul>')
-    if guide_refs:
-        content.append('<h3>Usage guides</h3><ul>' + ''.join(
-            f'<li>{link(guide_url(item["slug"]), escape(item["title"]))}</li>' for item in guide_refs) + '</ul>')
     content.append(sources(maknuune, wiki, refs, audio))
     content.append(f'<p>{link("/#dictionary?id=" + quote(record_id, safe=""), "Open in interactive dictionary")}</p></section>')
     return '\n'.join(content)
 
 
-def render_word(title_word, entries, sounds, guide_refs, roots):
+def render_word(title_word, entries, sounds, roots):
     glosses = list(dict.fromkeys(gloss for _, record in entries for gloss, phrase, _ in record[0]
                                  if gloss.strip() and not phrase and gloss != 'see phrases'))
     if not glosses:
@@ -228,7 +221,7 @@ def render_word(title_word, entries, sounds, guide_refs, roots):
         content.append('<ul class="jump" aria-label="Entries">' + ''.join(
             f'<li>{link("#" + quote(h[6], safe=""), ar(h[0]) + " " + escape(roman(h[1]) or h[2]) + " · " + escape(h[2]))}</li>'
             for h, _ in entries) + '</ul>')
-    content.extend(render_record(h, record, sounds, guide_refs, roots) for h, record in entries)
+    content.extend(render_record(h, record, sounds, roots) for h, record in entries)
     return heading + ' – Meaning in Levantine Arabic', f'{heading} in Levantine Arabic. {summary}', '\n'.join(content)
 
 
@@ -296,21 +289,6 @@ def index_pages(write, groups):
                   '<p class="breadcrumb"><a href="/dictionary/">Browse dictionary</a></p>')
 
 
-def guide_pages(write, guides, groups):
-    listing = []
-    for guide in guides:
-        title, intro = guide['title'], guide['intro']
-        words = ''.join(f'<li>{link(word_url(key), ar(plain(groups[key][0][0][0])))}</li>' for key in guide['words'])
-        write(guide_url(guide['slug']), title, intro,
-              f'<article class="guide"><h1>{escape(title)}</h1><p class="intro">{escape(intro)}</p>'
-              + '\n'.join(guide['body']) + f'<h2>Look up the words</h2><ul class="inline">{words}</ul></article>',
-              '<p class="breadcrumb"><a href="/guides/">Usage guides</a></p>')
-        listing.append(f'<li><h2>{link(guide_url(guide["slug"]), escape(title))}</h2><p>{escape(intro)}</p></li>')
-    write('/guides/', 'Levantine Arabic Usage Guides',
-          'Learn common Palestinian and Levantine Arabic expressions with examples and dictionary links.',
-          '<h1>Levantine Arabic Usage Guides</h1><ul class="guide-list">' + ''.join(listing) + '</ul>')
-
-
 def blog_article(post):
     def contents_item(section):
         item = link('#blog-' + section['id'], escape(section['label']))
@@ -324,11 +302,26 @@ def blog_article(post):
         return (f'<section id="blog-{escape(section["id"])}">'
                 f'<h{level}>{escape(section["title"])}</h{level}>{body}</section>')
 
-    contents = ''.join(contents_item(section) for section in post['sections'])
+    contents = '<li><a href="#blog-comparison">Quick comparison</a></li>'
+    contents += ''.join(contents_item(section) for section in post['sections'])
     body = '\n'.join(section_html(section, 2) for section in post['sections'])
+    intro = ''.join(f'<p>{escape(paragraph)}</p>' for paragraph in post['intro'])
+    rows = []
+    for section in post['sections']:
+        for resource in section.get('resources', []):
+            name = link('#blog-' + resource['id'], escape(resource['label']))
+            rows.append(f'<tr><th scope="row">{name}</th><td>{escape(resource["bestFor"])}</td>'
+                        f'<td>{escape(resource["stage"])}</td></tr>')
+    comparison = ('<section id="blog-comparison"><h2>Which resource should you choose?</h2>'
+                  '<div class="blogPricing" role="region" aria-label="Resource comparison" tabindex="0">'
+                  '<table aria-label="Levantine Arabic resource comparison"><thead><tr>'
+                  '<th scope="col">Resource</th><th scope="col">Best for</th>'
+                  '<th scope="col">When to use it</th></tr></thead>'
+                  f'<tbody>{"".join(rows)}</tbody></table></div></section>')
     return ('<div class="blogPage"><div class="blogColumns"><aside class="blogContents" aria-label="On this page">'
             f'<p>On this page</p><ul>{contents}</ul></aside>'
-            f'<article class="blogArticle"><h1>{escape(post["title"])}</h1>{body}</article></div></div>')
+            f'<article class="blogArticle"><h1>{escape(post["title"])}</h1>'
+            f'{intro}{comparison}{body}</article></div></div>')
 
 
 def study_nav(blog=False):
@@ -340,18 +333,49 @@ def study_nav(blog=False):
 
 
 def write_blog(site, origin, post):
+    directory = site / 'blog'
+    directory.mkdir()
+    article_path = '/blog/' + quote(post['slug'], safe='') + '/'
+    article_link = link(article_path, escape(post['title']))
+    listing = (f'<h1>OpenLevantine Blog</h1><article class="blog-listing"><h2>{article_link}</h2>'
+               f'<p>{escape(post["summary"])}</p></article>')
+    index = page(origin, '/blog/', 'Blog', 'Reviews and articles about learning spoken Levantine Arabic.', listing)
+    (directory / 'index.html').write_text(index, encoding='utf-8')
+
     # Reuse the app shell, including its logo, navigation, and settings dialogs.
     html = (site / 'index.html').read_text(encoding='utf-8')
     title = escape(post['title'] + ' | OpenLevantine')
     summary = escape(post['summary'])
-    url = escape(origin + '/blog/')
+    canonical = origin + article_path
+    url = escape(canonical)
+    image_url = origin + '/blog/media/' + post['image']
+    image = escape(image_url)
+    image_alt = 'OpenLevantine’s beginner resource review with a Palestinian embroidery motif'
+    structured = {
+        '@context': 'https://schema.org',
+        '@type': 'BlogPosting',
+        'headline': post['title'],
+        'description': post['summary'],
+        'mainEntityOfPage': canonical,
+        'image': image_url,
+        'inLanguage': 'en',
+    }
+    json_ld = json.dumps(structured, ensure_ascii=False).replace('<', '\\u003c')
     html = html.replace(f'<title>{escape(SITE_TITLE)}</title>', f'<title>{title}</title>', 1)
     html = html.replace(f'content="{escape(SITE_TITLE)}"', f'content="{title}"', 1)
     html = html.replace(f'content="{escape(SITE_DESC)}"', f'content="{summary}"', 2)
     html = html.replace(f'content="{escape(origin)}/"', f'content="{url}"', 1)
     html = html.replace(f'rel="canonical" href="{escape(origin)}/"', f'rel="canonical" href="{url}"', 1)
+    html = html.replace('<meta property="og:type" content="website">', '<meta property="og:type" content="article">', 1)
     html = re.sub(r'^<link rel="preload"[^>]*>\n', '', html, flags=re.M)
-    html = html.replace('</head>', '<link rel="stylesheet" href="/blog/style.css">\n</head>', 1)
+    html = html.replace('</head>',
+                        '<link rel="stylesheet" href="/blog/style.css">\n'
+                        f'<meta property="og:image" content="{image}">\n'
+                        '<meta property="og:image:width" content="1200">\n'
+                        '<meta property="og:image:height" content="630">\n'
+                        f'<meta property="og:image:alt" content="{escape(image_alt)}">\n'
+                        '<meta name="twitter:card" content="summary_large_image">\n'
+                        f'<script type="application/ld+json">{json_ld}</script>\n</head>', 1)
     html = html.replace('href="#dictionary" class="logo"', 'href="/#dictionary" class="logo"', 1)
     html = html.replace(study_nav(), study_nav(blog=True), 1)
     html = re.sub(r'<main id="main">.*?</main>', lambda _: '<main id="main">' + blog_article(post) + '</main>', html, count=1, flags=re.S)
@@ -359,14 +383,15 @@ def write_blog(site, origin, post):
     html = html.replace("window.addEventListener('hashchange',renderPage);", '', 1)
     html = html.replace('if(hash===location.hash){e.preventDefault();renderPage()}', '', 1)
     html = html.replace('renderPage();\nloadLexicon();', '', 1)
-    directory = site / 'blog'
-    directory.mkdir()
-    (directory / 'index.html').write_text(html, encoding='utf-8')
+    article_dir = site / article_path.strip('/')
+    article_dir.mkdir()
+    (article_dir / 'index.html').write_text(html, encoding='utf-8')
     (directory / 'style.css').write_bytes((HERE / 'blog.css').read_bytes())
     media = directory / 'media'
     media.mkdir()
-    for name in ('hob_image.png', 'playaling_image.png', 'speaking_image.png', 'speaking_image2.png'):
+    for name in ('hob_image.webp', 'playaling_image.webp', 'speaking_image.webp', 'speaking_image2.webp', post['image']):
         copyfile(HERE / name, media / name)
+    return article_path
 
 
 def update_home(site, origin):
@@ -397,7 +422,7 @@ def update_home(site, origin):
             f'<p>{escape(SITE_DESC)}</p></section></main>')
     replace('<span>OpenLevantine</span><button data-act="credits">',
             '<span>OpenLevantine</span><a href="/dictionary/">Browse dictionary</a>'
-            '<a href="/guides/">Usage guides</a><button data-act="credits">')
+            '<button data-act="credits">')
     replace(r'(?:^|\n)  el\.innerHTML=full\?crumbs', '''
   if(full&&defs.some(s=>s[0].trim())){
    const url='/dictionary/'+encodeURIComponent(plain(head).replaceAll(' ','-'))+'/#'+encodeURIComponent(heads[i][6]);
@@ -413,12 +438,7 @@ def build(site):
         raise ValueError('Unexpected canonical domain.')
     origin = f'https://{domain}'
     groups, roots, skipped = groups_from_site(site)
-    guides = json.loads((HERE / 'guides.json').read_text(encoding='utf-8'))
     post, = json.loads((HERE / 'blog.json').read_text(encoding='utf-8'))
-    guide_refs = defaultdict(list)
-    for guide in guides:
-        for key in guide['words']:
-            guide_refs[key].append(guide)
     sounds = {path.name for path in (site / 'sounds').glob('*.mp3')}
     urls = ['/']
     def write(url, title, summary, content, breadcrumb=''):
@@ -428,13 +448,11 @@ def build(site):
             handle.write(page(origin, url, title, summary, content, breadcrumb))
         urls.append(url)
     index_pages(write, groups)
-    guide_pages(write, guides, groups)
     update_home(site, origin)
-    write_blog(site, origin, post)
-    urls.append('/blog/')
+    urls.extend(('/blog/', write_blog(site, origin, post)))
     breadcrumb = '<p class="breadcrumb"><a href="/dictionary/">Browse dictionary</a></p>'
     for key, entries in sorted(groups.items()):
-        write(word_url(key), *render_word(plain(entries[0][0][0]), entries, sounds, guide_refs[key], roots), breadcrumb)
+        write(word_url(key), *render_word(plain(entries[0][0][0]), entries, sounds, roots), breadcrumb)
     if len(urls) > 50_000:
         raise ValueError('Split the sitemap before exceeding 50,000 URLs.')
     entries = ET.Element('urlset', xmlns='http://www.sitemaps.org/schemas/sitemap/0.9')
@@ -444,7 +462,7 @@ def build(site):
     ET.ElementTree(entries).write(site / 'sitemap.xml', encoding='utf-8', xml_declaration=True)
     (site / 'robots.txt').write_text(f'User-agent: *\nDisallow:\n\nSitemap: {origin}/sitemap.xml\n', encoding='utf-8')
     (site / 'assets' / 'dictionary-pages.css').write_bytes((HERE / 'style.css').read_bytes())
-    print(f'{len(groups):,} word pages, {len(guides)} guides, one blog article, {len(urls):,} sitemap URLs. '
+    print(f'{len(groups):,} word pages, one blog article, {len(urls):,} sitemap URLs. '
           f'{skipped} records without a published definition omitted.')
 
 
