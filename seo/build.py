@@ -160,9 +160,19 @@ def sources(maknuune, wiktionary, references, audio):
 
 def render_record(head, record, sounds, guide_refs, roots):
     word, pron, pos, _, root, _, record_id = head
-    definitions, forms, audio, extra, maknuune, wiki, tables, inferred, refs, genders = record
-    shapes = list(dict.fromkeys((a, t, role, region, derived) for a, t, role, region, derived in forms
+    definitions, forms, audio, extra, maknuune, wiki, tables, inferred, refs, genders, *construct = record
+    shapes = list(dict.fromkeys((a, t, role, region, derived, *(note + ['', ''])[:2])
+                               for a, t, role, region, derived, *note in forms
                                if role != 'phrase' and (a != word or (t and t != pron))))
+    def form_link(word, target):
+        return link(word_url(slug(word)) + '#' + quote(target, safe=''), ar(word)) if target else ar(word)
+
+    def meaning(index, gloss):
+        if index or not construct:
+            return escape(gloss)
+        base_word, base_reading, target = construct[0]
+        suffix = '' if gloss.lower().startswith('construct state of ') else ' · ' + escape(gloss)
+        return f'Construct state of {form_link(base_word, target)} <i>({escape(roman(base_reading))})</i>{suffix}'
     readings = {a: roman(t) for a, t, *_ in forms if t}
     content = [f'<section class="record" id="{escape(record_id)}"><h2>{ar(word)}'
                + (f' <span class="pron">{escape(roman(pron))}</span>' if pron else '') + '</h2>']
@@ -172,7 +182,7 @@ def render_record(head, record, sounds, guide_refs, roots):
     senses = [(gloss, rows) for gloss, phrase, rows in definitions if not phrase and gloss.strip()]
     if senses:
         content.append('<h3>Meanings</h3><ol class="senses">' + ''.join(
-            f'<li><strong>{escape(gloss)}</strong>{examples(rows)}</li>' for gloss, rows in senses) + '</ol>')
+            f'<li><strong>{meaning(n, gloss)}</strong>{examples(rows)}</li>' for n, (gloss, rows) in enumerate(senses)) + '</ol>')
     if extra:
         content.append('<h3>Examples</h3>' + examples(extra))
     for n, (filename, region, _, _) in enumerate(audio, 1):
@@ -183,8 +193,8 @@ def render_record(head, record, sounds, guide_refs, roots):
                        f'aria-label="{label}" src="/sounds/{quote(filename)}"></audio></div>')
     if shapes:
         content.append('<details><summary>Word forms</summary><ul class="forms">' + ''.join(
-            f'<li>{ar(a)} {escape(roman(t))} <span class="muted">{escape(" · ".join(filter(None, [role, region, "inferred" if derived else ""])))}</span></li>'
-            for a, t, role, region, derived in shapes) + '</ul></details>')
+            f'<li>{form_link(a, target)} {escape(roman(t))} <span class="muted">{escape(" · ".join(filter(None, [role, region, "inferred" if derived else "", gloss])))}</span></li>'
+            for a, t, role, region, derived, gloss, target in shapes) + '</ul></details>')
     content.append(form_tables(tables, inferred))
     phrases = [(gloss, phrase, rows) for gloss, phrase, rows in definitions if phrase and gloss.strip()]
     if phrases:

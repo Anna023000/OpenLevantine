@@ -6,8 +6,8 @@
 <meta name="theme-color" content="#ffffff">
 <link rel="preload" href="assets/coffee-b642747b1dc4.webp" as="image">
 <link rel="preload" href="assets/embroidery-2dcc074a66c1.webp" as="image">
-<link rel="preload" href="assets/heads-942e9b2af106.bin" as="fetch" crossorigin>
-<link rel="preload" href="assets/forms-aa07507a39e2.bin" as="fetch" crossorigin>
+<link rel="preload" href="assets/heads-46ddd3eedbb5.bin" as="fetch" crossorigin>
+<link rel="preload" href="assets/forms-eff877005eec.bin" as="fetch" crossorigin>
 <title>OpenLevantine · Levantine Arabic Dictionary</title>
 <meta name="description" content="Look up spoken Levantine Arabic, explore examples and word families, and study with interactive texts and subtitles.">
 <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MCA0OCIgZmlsbD0ibm9uZSI+CjxjaXJjbGUgY3g9IjI1IiBjeT0iMTYiIHI9IjkiIGZpbGw9IiNlZmFiM2MiLz48cGF0aCBzdHJva2U9IiNmNWE1MmMiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLXdpZHRoPSIyLjUiIGQ9Ik0yNSAxdjJNMTEgNWwyIDJtLTkgNyAzIDFNMzkgNWwtMiAybTkgNy0zIDEiLz4KPHBhdGggZmlsbD0iIzgyMjEyZSIgZD0iTTQgMThjOSAwIDE3IDQgMjEgMTAgNC02IDEyLTEwIDIxLTEwdjE0Yy05IDAtMTYgMy0yMSA4LTYtNi0xNC04LTIxLTh6Ii8+PHBhdGggZD0iTTIgMzdjOCAwIDE2IDMgMjMgOCA3LTUgMTUtOCAyMy04IiBzdHJva2U9IiNiYjUzNTEiIHN0cm9rZS13aWR0aD0iMy4zIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48cGF0aCBkPSJNMjUgMjl2MTAiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIyIi8+PC9zdmc+Cg==">
@@ -26,6 +26,7 @@ button{border:none;padding:0;background:none;display:inline-flex;align-items:cen
 button:hover,a:hover{color:var(--blue)}
 button:disabled{cursor:default;opacity:.38}
 a{color:var(--blue);text-decoration:none}
+.wordFormLink .ar,.watchForms .wordFormLink .ar{color:var(--blue);text-decoration:underline;text-underline-offset:.15em}
 a:hover{text-decoration:underline;text-underline-offset:3px}
 button svg,a svg{flex:none;vertical-align:middle}
 :focus-visible{outline:2px solid #5173b2;outline-offset:3px}
@@ -696,8 +697,9 @@ header:has(#quick:not(:empty)) nav{gap:19px}
 .underParts{font:1.17rem/1.6 var(--arabic)}
 #underForms{flex:0 0 52%;min-width:0;margin-top:2px}
 #underForms:empty{display:none}
-.watchForms{display:flex;margin:0}
-.watchForms>div{flex:1 1 0;min-width:0;padding-left:clamp(9px,1.25vw,18px);border-left:1px solid var(--line)}
+.watchForms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));row-gap:.55rem;margin:0}
+.watchForms>div{min-width:0;padding-left:clamp(9px,1.25vw,18px);border-left:1px solid var(--line)}
+.watchForms>div:only-child{grid-column:span 2}
 .watchForms dt{font-size:.79rem;font-weight:550;color:var(--muted);line-height:1.45}
 .watchForms dd{margin:0}
 .watchForms .ar{display:block;width:fit-content;font:calc(1.53rem * var(--arabic-scale))/1.4 var(--arabic);color:var(--dark)}
@@ -789,7 +791,7 @@ header:has(#quick:not(:empty)) nav{gap:19px}
 <footer><div class="wrap ft"><span>OpenLevantine</span><button data-act="credits">Sources &amp; licenses</button><button data-act="help">Keyboard shortcuts</button></div></footer>
 <dialog id="modal"></dialog><div role="status" id="notice"></div>
 <script>
-window.OL={heads:Object.assign(new Array(18756),{"263":["أَنَا","ʔana","Pronoun","I; me","","2529bd33394f88e874a1.mp3","mk-568"],"322":["آَه","ʔaːh","Interjection","yes","ء.و.ه","","mk-665"],"400":["بَحَر","baħar","Noun","sea; meter (poetry); meter (poetry); sea","ب.ح.ر","b6c5e18b9ef0641abadb.mp3","mk-812"],"1327":["بَيت","beːt","Noun","house; verse","ب.ي.ت","e0f773e06ea779891890.mp3","mk-2684"],"5443":["مَرْحَبَا","marħaba","Interjection","Hello!; Hi!","ر.ح.ب","374051115703427dc75a.mp3","mk-11291"],"5959":["رَايِح","raːyiħ","Active participle","going","ر.و.ح","9219adda98ac281336ef.mp3","mk-12350"],"6982":["سُكَّر","su(k)(k)ar","Noun","sugar","س.ك.ر","81d20ed225b4edb6ff19.mp3","mk-14501"],"7453":["شَاي","ʃaːy","Noun","tea","","70c147e08eaac63007aa.mp3","mk-15460"],"7500":["شُبَّاك","ʃubbaːk","Noun","window","ش.ب.ك","bd98e3e31a5a705d4995.mp3","mk-15561"],"7672":["شِرِب","ʃirib","Verb","drink","ش.ر.ب","ce6c3488043b848347af.mp3","mk-15924"],"8029":["شُكْرَا","ʃukran","Interjection","Thank you!","ش.ك.ر","249e2fe60b468fae8217.mp3","mk-16682"],"8247":["شُو","ʃuː","Interrogative pronoun","what","ش.و","c7fbc8f66f8676914826.mp3","mk-17122"],"8422":["صَاحِب","sˤaːħib","Noun","friend; companion; owner","ص.ح.ب","c74d67dc10bad434855d.mp3","mk-17472"],"11906":["فِنْجَان","fin(dʒ)aːn","Noun","cup","ف.ن.ج.ن","4588aa233aa474aad374.mp3","mk-24732"],"12244":["قَرِيب","(q)ariːb","Adjective","close; near","ق.ر.ب","9f49454e76cbd163ae4c.mp3","mk-25434"],"12932":["قَهْوِة","(q)ahwe","Noun","coffee; coffeehouse","ق.ه.و","068e7696e5e6093d2f97.mp3","mk-26910"],"13662":["كَمَان","kamaːn","Adverb","as well; also","ك.م.ن","ebaa759ca0f6919b0615.mp3","mk-28395"],"13804":["لَا","laː","Interjection","No!","","","mk-28664"],"14854":["مَع","maʕ","Preposition","with; have; possess","","3c282643c55e64654922.mp3","mk-30887"],"15010":["مِن","min","Preposition","from","م.ن","eff5d3f17e814d2fdf99.mp3","mk-31214"],"15115":["مَيّ","maˤyy","Noun","water","م.و.ه","63afea59805a7b9248ca.mp3","mk-31436"],"17434":["يَلَّا","yalla","Interjection","come on!","","5404c8e910e643b17f78.mp3","mk-36260"],"17446":["يَوم","yoːm","Noun","day","ي.و.م","afea61df56bd0873b385.mp3","mk-36281"],"17561":["أهلا و سهلا","ʔahla w-sahla","Interjection","welcome; you're welcome (as a reply to شكرا (šukran, “thank you”))","","020f478d322469f5c1a5.mp3","أهلا وسهلا#Interjection_3"],"17671":["اليوم","il-yōm","Adverb","today","","d00bd8b23f9478c0b4b9.mp3","اليوم#Adverb_5"],"17747":["بدّ","bidd-","Preposition","(false verb) to want; (false verb, by extension) to need; (auxiliary) will, going to","","","بد#Preposition_2"],"17753":["بدي","biddi","Verb","I want","","329afff7abe6fb1bc669.mp3","بدي#Verb_4"],"17985":["جنب","janb","Preposition","next to, beside","","7086b45609b500207786.mp3","جنب#Preposition_3"],"18033":["حيفا","ḥēfa","Proper noun","Haifa (a port city in northern Israel)","","09f25df81c0a7e85d48c.mp3","حيفا#Proper_noun_2"],"18323":["على فكرة","ʕala fikra","Adverb","by the way","","9d770bdd936f15e5d938.mp3","على فكرة#Adverb_2"],"18328":["عن جد","ʕan jadd","Interjection","really!, seriously!","","14f82991f3922b75caae.mp3","عن جد#Interjection"],"18430":["كتير","ktīr","Adverb","very","","54b16a4b99ba2e89e688.mp3","كتير#Adverb_4"],"18440":["كلّ","kull","Determiner","(in an indefinite phrase) every, each","","c3596b56a055c4bba5a2.mp3","كل#Determiner_2"],"18505":["لو سمحت","law samaḥt","Phrase","please, excuse me","","c1b27d63971bf8ddceb0.mp3","لو سمحت#Phrase_3"],"18575":["مع السلامة","maʕ is-salāme","Interjection","goodbye","","834a93ee9b61010af951.mp3","مع السلامة#Interjection_3"],"18614":["من دون","min dūn","Preposition","without","","eda6aa3cd5dcc5849f6d.mp3","من دون#Preposition_2"],"18740":["يا ريت","ya rēt","Phrase","I wish","","aec5bab00690529c0fbc.mp3","يا ريت#Phrase_3"]})}
+window.OL={heads:Object.assign(new Array(18757),{"263":["أَنَا","ʔana","Pronoun","I; me","","2529bd33394f88e874a1.mp3","mk-568"],"322":["آَه","ʔaːh","Interjection","yes","ء.و.ه","","mk-665"],"400":["بَحَر","baħar","Noun","sea; meter (poetry); meter (poetry); sea","ب.ح.ر","b6c5e18b9ef0641abadb.mp3","mk-812"],"1327":["بَيت","beːt","Noun","house; verse","ب.ي.ت","e0f773e06ea779891890.mp3","mk-2684"],"5443":["مَرْحَبَا","marħaba","Interjection","Hello!; Hi!","ر.ح.ب","374051115703427dc75a.mp3","mk-11291"],"5959":["رَايِح","raːyiħ","Active participle","going","ر.و.ح","9219adda98ac281336ef.mp3","mk-12350"],"6982":["سُكَّر","su(k)(k)ar","Noun","sugar","س.ك.ر","81d20ed225b4edb6ff19.mp3","mk-14501"],"7453":["شَاي","ʃaːy","Noun","tea","","70c147e08eaac63007aa.mp3","mk-15460"],"7500":["شُبَّاك","ʃubbaːk","Noun","window","ش.ب.ك","bd98e3e31a5a705d4995.mp3","mk-15561"],"7672":["شِرِب","ʃirib","Verb","drink","ش.ر.ب","ce6c3488043b848347af.mp3","mk-15924"],"8029":["شُكْرَا","ʃukran","Interjection","Thank you!","ش.ك.ر","249e2fe60b468fae8217.mp3","mk-16682"],"8247":["شُو","ʃuː","Interrogative pronoun","what","ش.و","c7fbc8f66f8676914826.mp3","mk-17122"],"8422":["صَاحِب","sˤaːħib","Noun","friend; companion; owner","ص.ح.ب","c74d67dc10bad434855d.mp3","mk-17472"],"11906":["فِنْجَان","fin(dʒ)aːn","Noun","cup","ف.ن.ج.ن","4588aa233aa474aad374.mp3","mk-24732"],"12244":["قَرِيب","(q)ariːb","Adjective","close; near","ق.ر.ب","9f49454e76cbd163ae4c.mp3","mk-25434"],"12932":["قَهْوِة","(q)ahwe","Noun","coffee; coffeehouse","ق.ه.و","068e7696e5e6093d2f97.mp3","mk-26910"],"13662":["كَمَان","kamaːn","Adverb","as well; also","ك.م.ن","ebaa759ca0f6919b0615.mp3","mk-28395"],"13804":["لَا","laː","Interjection","No!","","","mk-28664"],"14854":["مَع","maʕ","Preposition","with; have; possess","","3c282643c55e64654922.mp3","mk-30887"],"15010":["مِن","min","Preposition","from","م.ن","eff5d3f17e814d2fdf99.mp3","mk-31214"],"15115":["مَيّ","maˤyy","Noun","water","م.و.ه","63afea59805a7b9248ca.mp3","mk-31436"],"17434":["يَلَّا","yalla","Interjection","come on!","","5404c8e910e643b17f78.mp3","mk-36260"],"17446":["يَوم","yoːm","Noun","day","ي.و.م","afea61df56bd0873b385.mp3","mk-36281"],"17561":["أهلا و سهلا","ʔahla w-sahla","Interjection","welcome; you're welcome (as a reply to شكرا (šukran, “thank you”))","","020f478d322469f5c1a5.mp3","أهلا وسهلا#Interjection_3"],"17671":["اليوم","il-yōm","Adverb","today","","d00bd8b23f9478c0b4b9.mp3","اليوم#Adverb_5"],"17747":["بدّ","bidd-","Preposition","want; need; require; (auxiliary) will, going to","","","بد#Preposition_2"],"17753":["بدي","biddi","Verb","I want","","329afff7abe6fb1bc669.mp3","بدي#Verb_4"],"17985":["جنب","janb","Preposition","next to, beside","","7086b45609b500207786.mp3","جنب#Preposition_3"],"18033":["حيفا","ḥēfa","Proper noun","Haifa (a port city in northern Israel)","","09f25df81c0a7e85d48c.mp3","حيفا#Proper_noun_2"],"18323":["على فكرة","ʕala fikra","Adverb","by the way","","9d770bdd936f15e5d938.mp3","على فكرة#Adverb_2"],"18328":["عن جد","ʕan jadd","Interjection","really!, seriously!","","14f82991f3922b75caae.mp3","عن جد#Interjection"],"18430":["كتير","ktīr","Adverb","very","","54b16a4b99ba2e89e688.mp3","كتير#Adverb_4"],"18440":["كلّ","kull","Determiner","(in an indefinite phrase) every, each","","c3596b56a055c4bba5a2.mp3","كل#Determiner_2"],"18505":["لو سمحت","law samaḥt","Phrase","please, excuse me","","c1b27d63971bf8ddceb0.mp3","لو سمحت#Phrase_3"],"18575":["مع السلامة","maʕ is-salāme","Interjection","goodbye","","834a93ee9b61010af951.mp3","مع السلامة#Interjection_3"],"18614":["من دون","min dūn","Preposition","without","","eda6aa3cd5dcc5849f6d.mp3","من دون#Preposition_2"],"18740":["يا ريت","ya rēt","Phrase","I wish","","aec5bab00690529c0fbc.mp3","يا ريت#Phrase_3"]})}
 </script>
 <script>
 'use strict';
@@ -833,6 +835,13 @@ function arabicSearch(text){
   let ok=false;
   for(let i of lemmas.get(w)||[])if(!test||test(heads[i][2])){add(i,score,parts);ok=true}
   for(let i of aliases.get(w)||[])if(!test||test(heads[i][2])){add(i,score-12,parts||'Indexed form');ok=true}
+  const suffix=w.match(/كوا?$/u)?.[0];
+  if(suffix){
+   const verb=w.slice(0,-suffix.length);
+   for(const i of aliases.get(verb+'كم')||[])if(heads[i][2]==='Verb'&&(!test||test('Verb'))){
+    add(i,score-12,parts||verb+' + ـ'+suffix);ok=true;
+   }
+  }
   return ok;
  }
  if(Object.hasOwn(keyfix,k))add(byId(keyfix[k]),110);
@@ -856,7 +865,9 @@ function arabicSearch(text){
     let variants=[b];if(b.endsWith('ت'))variants.push(b.slice(0,-1)+'ة');
     if(b.startsWith('بي'))variants.push(b.slice(1));
     if(t==='تيني')variants=[b+'تي'];
-    for(const v of variants) base(v,65,pr+(t==='تيني'?b+'تي + ـني':b+' + ـ'+t),p=>/Verb|Preposition|Noun|participle|Conjunction|Interrogative|Adverb/.test(p));
+    const pluralObject=t==='كم'||t==='كو';
+    for(const v of variants) base(v,65,pr+(t==='تيني'?b+'تي + ـني':b+' + ـ'+t),p=>
+     !(pluralObject&&p==='Verb')&&/Verb|Preposition|Noun|participle|Conjunction|Interrogative|Adverb/.test(p));
   }
   if(w.endsWith('ين')&&w.length>4)for(const b of [w.slice(0,-2),w.slice(0,-2).replace(/ت$/,'ة')])base(b,60,pr+w.slice(0,-2)+' + ـين',p=>p==='Noun');
  }
@@ -1088,10 +1099,7 @@ document.addEventListener('keydown',e=>{
  }
  if(e.target.matches('input,textarea,select,[contenteditable]'))return;
  if(e.key==='/'&&$('#query')){e.preventDefault();$('#query').focus();return}
- if(route==='watch'&&catalog&&!e.repeat){
-  if(e.target.closest('button,a')&&e.code==='Space')return;
-  const a={a:'prev',d:'next',s:'replay',' ':'toggle',q:'auto'}[e.key.toLowerCase()];if(a){e.preventDefault();studyClick(a)}
- }
+ if(route==='watch'&&catalog)watchShortcut(e);
 });
 document.addEventListener('focusin',e=>{if(!e.target.closest('.searchbox'))closeSuggest()});
 $$('[data-icon]').forEach(el=>el.innerHTML=icon(el.dataset.icon,19));
@@ -1403,8 +1411,7 @@ async function showEntry(i,el,parts='',q=''){
   const d=await loadEntry(i);if(el.dataset.job!==token)return;
   const [defs,forms,snd,extra,,,tables,inf,,genders]=d;
   const phrases=defs.filter(s=>s[1]),senses=defs.filter(s=>!s[1]);
-  const rawShapes=forms.filter(f=>f[2]!=='phrase'&&(f[0]!==head||f[1]&&f[1]!==pron));
-  const shapes=rawShapes.filter(([a,t,r,,derived],n)=>rawShapes.findIndex(f=>f[0]===a&&f[1]===t&&f[2]===r&&f[4]===derived)===n);
+  const shapes=entryWordForms(head,pron,forms);
   let detail=parts&&parts!=='Indexed form'?parts:'';
   if(q&&norm(q)!==norm(head)){
    if(!detail&&norm(q).endsWith(norm(head))&&prefixes.includes(norm(q).slice(0,-norm(head).length)))detail=plain(q).slice(0,-plain(head).length)+'ـ + '+plain(head);
@@ -1437,11 +1444,11 @@ async function showEntry(i,el,parts='',q=''){
    (snd.length>1?'<div class="accents">'+snd.map(([f],k)=>'<button data-act="clip" data-v="'+esc(f)+'" aria-label="Play recording '+(k+1)+'">'+icon('speaker',16)+esc('Recording '+(k+1))+'</button>').join('')+'</div>':'')+
    (detail?'<div class="morph"><span>'+(/\+/.test(detail)?'Possible breakdown':'Match')+'</span> <bdi dir="auto">'+esc(detail)+'</bdi></div>':''));
   if(shapes.length)add('forms','Word forms','<section class="headForms"><'+section+'>Word forms</'+section+'><dl>'+
-   shapes.map(([a,t,role,,derived])=>'<div><dt>'+esc(role)+(derived?' · inferred':'')+'</dt><dd>'+ar(a)+(t?'<span class="trans">'+esc(roman(t))+'</span>':'')+'</dd></div>').join('')+'</dl></section>');
+   shapes.map(([a,t,role,,derived,gloss,target])=>'<div><dt>'+esc(role)+(derived?' · inferred':'')+'</dt><dd>'+wordFormLink(a,target)+(t?'<span class="trans">'+esc(roman(t))+'</span>':'')+(gloss?' <span>'+esc(gloss)+'</span>':'')+'</dd></div>').join('')+'</dl></section>');
   if(senses.length){
    const label=!mainSense&&senses.some(s=>s[2].length)?'Meanings & examples':'Meanings';
    add('meanings',label,(full?'<h2>'+esc(label)+'</h2>':'')+
-    '<ol class="senses">'+senses.map(([gloss,,ex])=>'<li><strong>'+esc(gloss)+'</strong>'+(!mainSense?examples(ex):'')+'</li>').join('')+'</ol>')
+    '<ol class="senses">'+senses.map(([gloss,,ex],n)=>'<li><strong>'+senseLabel(gloss,n===0?d[10]:null)+'</strong>'+(!mainSense?examples(ex):'')+'</li>').join('')+'</ol>')
   }
   function addExamples(id,label,list){
    if(list.length)add(id,label,'<section class="examplesSection"><'+section+'>'+label+'</'+section+'>'+examples(list)+'</section>')
@@ -1719,16 +1726,16 @@ function now(){return ready?Math.round((media.getCurrentTime()||0)*1000):0}
 function pauseWatch(){if(ready)media.pauseVideo();playing=false;syncBar()}
 function jumpWatch(index,play=true){
  const c=captionList()[index];if(!c)return;
- held=false;clearWord();renderCue(index);stopSound();
+ held=false;renderCue(index);stopSound();
  positions.set(activeEpisode().video,index);
  if(!ready)return;
- previousMs=null;seeking={at:c[0],until:performance.now()+2300};
+ previousMs=null;seeking={at:c[0],before:Math.min(c[1],c[0]+550),until:performance.now()+2300};
  media.seekTo(c[0]/1000,true);
  if(play)media.playVideo();
 }
 function resumeWatch(){
  if(!ready)return;
- clearWord();stopSound();
+ stopSound();
  if(held){
   held=false;
   if(displayed+1<captionList().length)return jumpWatch(displayed+1);
@@ -1741,13 +1748,21 @@ function watchAction(a){
  if(a==='replay')return jumpWatch(displayed);
  if(a==='prev'||a==='next')jumpWatch(displayed+(a==='prev'?-1:1));
 }
+function watchShortcut(e){
+ const action={KeyA:'prev',KeyS:'replay',KeyD:'next',Space:'toggle',KeyQ:'auto'}[e.code]||
+  {a:'prev',s:'replay',d:'next',' ':'toggle',q:'auto'}[e.key.toLowerCase()];
+ if(!action)return;
+ if(action==='toggle'&&e.target.closest('button,a')&&!e.target.closest('.watchFilm .bar button'))return;
+ e.preventDefault();
+ if(!e.repeat)studyClick(action);
+}
 // Keep the first line ready for study during the intro and the previous one
 // readable in silences. A seek must never trigger a loop on the old line.
 function syncClock(){
- if(!ready||held||!captionList().length||(!playing&&!$('#wordUnder').hidden))return;
+ if(!ready||held||!captionList().length)return;
  const t=now(),list=captionList(),old=list[displayed];
  if(seeking){
-  if(Math.abs(t-seeking.at)>550&&performance.now()<seeking.until)return;
+  if((t<seeking.at||t>=seeking.before)&&performance.now()<seeking.until)return;
   seeking=null;
  }
  const before=previousMs;previousMs=t;
@@ -1784,7 +1799,7 @@ function loadYT(video,start){
    },
    onStateChange:e=>{
     if(seq!==session)return;
-    if(e.data===1){playing=true;held=false;clearWord();stopSound();syncClock()}
+    if(e.data===1){playing=true;held=false;stopSound();syncClock()}
     if([0,2,5].includes(e.data)){playing=false;if(e.data===0)held=false}
     syncBar()
    },
@@ -1809,32 +1824,53 @@ function loadYT(video,start){
  loadTimeout=setTimeout(()=>{if(seq===session&&!ready&&!$('#feedback').textContent)$('#feedback').textContent='Waiting for YouTube. Check your connection or use the controls in the player.'},12000)
 }
 
-// Show the two dictionary citation forms. Keep pronunciation variants together.
-function watchVerbForms(i,entry){
- if(heads[i][2]!=='Verb')return '';
- const groups=[];
- for(const role of ['imperative','imperfective']){
-  const variants=new Set();
-  function addForm(word,tr){
-   if(word)variants.add('<dd>'+ar(word)+(tr?'<span class="trans">'+esc(roman(tr))+'</span>':'')+'</dd>');
-  }
-  for(const [word,tr,kind,,inferred] of entry[1]){
-   if(kind===role&&!inferred)addForm(word,tr);
-  }
+function entryWordForms(head,pron,forms){
+ const shapes=forms.filter(f=>f[2]!=='phrase'&&(f[0]!==head||f[1]&&f[1]!==pron));
+ return shapes.filter(([word,tr,role,,inferred],i)=>shapes.findIndex(f=>
+  f[0]===word&&f[1]===tr&&f[2]===role&&f[4]===inferred)===i);
+}
+
+function wordFormLink(word,target){
+ const i=target?byId(target):undefined;
+ return i===undefined?ar(word):'<a class="wordFormLink" href="'+idHref(i)+'">'+ar(word)+'</a>';
+}
+
+function senseLabel(meaning,constructBase){
+ if(!constructBase)return esc(meaning);
+ const [word,tr,target]=constructBase;
+ return 'Construct state of '+wordFormLink(word,target)+' <i>('+esc(roman(tr))+')</i>'+
+  (meaning.toLowerCase().startsWith('construct state of ')?'':' · '+esc(meaning));
+}
+
+function watchWordForms(i,entry){
+ const [head,pron,pos]=heads[i],groups=new Map();
+ const citationRoles=pos==='Verb'?['imperative','imperfective']:[];
+ for(const role of citationRoles)groups.set(role,new Set());
+ function addForm(role,word,tr,inferred=false,gloss='',target){
+  if(!word)return;
+  const key=(role||'form')+(inferred?' · inferred':'');
+  if(!groups.has(key))groups.set(key,new Set());
+  groups.get(key).add('<dd>'+wordFormLink(word,target)+(tr?'<span class="trans">'+esc(roman(tr))+'</span>':'')+
+   (gloss?' <span>'+esc(gloss)+'</span>':'')+'</dd>');
+ }
+ for(const [word,tr,role,,inferred,gloss,target] of entryWordForms(head,pron,entry[1]))addForm(role,word,tr,inferred,gloss,target);
+ for(const role of citationRoles){
+  if(groups.get(role).size)continue;
   // Some entries supply these only in the recorded conjugation table.
   // Use the 2ms command or 3ms bare imperfective, never the b-present or inferred rows.
-  if(!variants.size)for(const [kind,rows] of entry[6]){
+  for(const [kind,rows] of entry[6]){
    if(kind!=='conjugations')continue;
    const cmd=role==='imperative',col=cmd?3:4;
    const row=rows.find(r=>r[0]?.[0]===(cmd?'imperative':'subjunctive')&&r[1]?.[0]==='m');
    const header=rows.findIndex(r=>r[1]?.[0]==='singular');
    if(header<0||rows[header+1]?.[col-1]?.[0]!==(cmd?'2nd person':'3rd person'))continue;
    const form=row?.[col]?.[0]?.match(/^([\p{Script=Arabic}\p{M}]+) \(([^)]+)\)$/u);
-   if(form)addForm(form[1],form[2]);
+   if(form)addForm(role,form[1],form[2]);
   }
-  if(variants.size)groups.push('<div><dt>'+(role==='imperative'?'Imperative':'Imperfective')+'</dt>'+[...variants].join('')+'</div>');
  }
- return groups.length?'<dl class="watchForms" aria-label="Verb forms">'+groups.join('')+'</dl>':'';
+ const rows=[...groups].filter(([,forms])=>forms.size).map(([role,forms])=>
+  '<div><dt>'+esc(role[0].toUpperCase()+role.slice(1))+'</dt>'+[...forms].join('')+'</div>');
+ return rows.length?'<dl class="watchForms" aria-label="Word forms">'+rows.join('')+'</dl>':'';
 }
 // Use the same sense and example records as Dictionary. Only Watch changes their order.
 function watchSenses(active,entry,preferred){
@@ -1878,14 +1914,14 @@ function renderWatchGloss(active,entry,focus){
  for(const [n,[meaning,phrase,examples]] of senses.entries()){
   const number=senses.length>1?'<span class="senseNumber">'+(n+1)+'.</span>':'';
   const label=phrase?'<span class="sensePhrase">'+ar(phrase)+'</span>':'';
-  const block='<div class="watchMeaning">'+number+label+'<strong>'+esc(meaning)+'</strong></div>';
+  const block='<div class="watchMeaning">'+number+label+'<strong>'+senseLabel(meaning,n===0&&!phrase?entry[10]:null)+'</strong></div>';
   const cost=Math.ceil(meaning.length/42)+(phrase?1:0);
   const first=examples.length?watchExample(examples[0]):'';
   place(block+first,cost+(first?exampleCost(examples[0]):0));
   for(const row of examples.slice(1))place(watchExample(row),exampleCost(row));
  }
  for(const row of entry[3])place(watchExample(row),exampleCost(row));
- $('#underForms').innerHTML=watchVerbForms(i,entry);
+ $('#underForms').innerHTML=watchWordForms(i,entry);
  $('#underGloss').innerHTML=right.join('');
  const more=$('#moreGloss');
  more.innerHTML=below.join('');
@@ -1941,7 +1977,7 @@ function studyClick(a,v,b){
 }
 // The initial word cards use a small subset of the original rows, with stable IDs.
 // No network request is necessary to display the home page or start typing.
-const assetsOL={"heads":"assets/heads-942e9b2af106.bin","forms":"assets/forms-aa07507a39e2.bin","watch":"assets/season-4e406f59bf40.json"};
+const assetsOL={"heads":"assets/heads-46ddd3eedbb5.bin","forms":"assets/forms-eff877005eec.bin","watch":"assets/season-86aea5097234.json"};
 let lexReady=false,lexFailed=false,lexRequest=null,watchRequest=null;
 let lastSubmit=null, composingOL=false;
 // Browser timer throttling can hold background tabs for seconds per slice.
