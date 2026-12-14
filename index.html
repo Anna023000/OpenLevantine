@@ -6,8 +6,8 @@
 <meta name="theme-color" content="#ffffff">
 <link rel="preload" href="assets/coffee-b642747b1dc4.webp" as="image">
 <link rel="preload" href="assets/embroidery-2dcc074a66c1.webp" as="image">
-<link rel="preload" href="assets/heads-3f1ee9f1c30a.bin" as="fetch" crossorigin>
-<link rel="preload" href="assets/forms-eff877005eec.bin" as="fetch" crossorigin>
+<link rel="preload" href="assets/heads-50b542affedd.bin" as="fetch" crossorigin>
+<link rel="preload" href="assets/forms-a08d1d7e8fba.bin" as="fetch" crossorigin>
 <title>OpenLevantine · Levantine Arabic Dictionary</title>
 <meta name="description" content="Look up spoken Levantine Arabic, explore examples and word families, and study with interactive texts and subtitles.">
 <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MCA0OCIgZmlsbD0ibm9uZSI+CjxjaXJjbGUgY3g9IjI1IiBjeT0iMTYiIHI9IjkiIGZpbGw9IiNlZmFiM2MiLz48cGF0aCBzdHJva2U9IiNmNWE1MmMiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLXdpZHRoPSIyLjUiIGQ9Ik0yNSAxdjJNMTEgNWwyIDJtLTkgNyAzIDFNMzkgNWwtMiAybTkgNy0zIDEiLz4KPHBhdGggZmlsbD0iIzgyMjEyZSIgZD0iTTQgMThjOSAwIDE3IDQgMjEgMTAgNC02IDEyLTEwIDIxLTEwdjE0Yy05IDAtMTYgMy0yMSA4LTYtNi0xNC04LTIxLTh6Ii8+PHBhdGggZD0iTTIgMzdjOCAwIDE2IDMgMjMgOCA3LTUgMTUtOCAyMy04IiBzdHJva2U9IiNiYjUzNTEiIHN0cm9rZS13aWR0aD0iMy4zIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48cGF0aCBkPSJNMjUgMjl2MTAiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIyIi8+PC9zdmc+Cg==">
@@ -1830,6 +1830,12 @@ function entryWordForms(head,pron,forms){
   f[0]===word&&f[1]===tr&&f[2]===role&&f[4]===inferred)===i);
 }
 
+function watchDisplayForms(head,pron,forms){
+ const shapes=entryWordForms(head,pron,forms);
+ const masculine=shapes.find(([, , role])=>/^active participle(?: · masculine(?: singular)?)?$/.test(role));
+ return shapes.filter(form=>!form[2].startsWith('active participle')||form===masculine);
+}
+
 function wordFormLink(word,target){
  const i=target?byId(target):undefined;
  return i===undefined?ar(word):'<a class="wordFormLink" href="'+idHref(i)+'">'+ar(word)+'</a>';
@@ -1853,7 +1859,7 @@ function watchWordForms(i,entry){
   groups.get(key).add('<dd>'+wordFormLink(word,target)+(tr?'<span class="trans">'+esc(roman(tr))+'</span>':'')+
    (gloss?' <span>'+esc(gloss)+'</span>':'')+'</dd>');
  }
- for(const [word,tr,role,,inferred,gloss,target] of entryWordForms(head,pron,entry[1]))addForm(role,word,tr,inferred,gloss,target);
+ for(const [word,tr,role,,inferred,gloss,target] of watchDisplayForms(head,pron,entry[1]))addForm(role,word,tr,inferred,gloss,target);
  for(const role of citationRoles){
   if(groups.get(role).size)continue;
   // Some entries supply these only in the recorded conjugation table.
@@ -1977,7 +1983,7 @@ function studyClick(a,v,b){
 }
 // The initial word cards use a small subset of the original rows, with stable IDs.
 // No network request is necessary to display the home page or start typing.
-const assetsOL={"heads":"assets/heads-3f1ee9f1c30a.bin","forms":"assets/forms-eff877005eec.bin","watch":"assets/season-80d4aab093c5.json"};
+const assetsOL={"heads":"assets/heads-50b542affedd.bin","forms":"assets/forms-a08d1d7e8fba.bin","watch":"assets/season-e72f0e434dcb.json"};
 let lexReady=false,lexFailed=false,lexRequest=null,watchRequest=null;
 let lastSubmit=null, composingOL=false;
 // Browser timer throttling can hold background tabs for seconds per slice.
