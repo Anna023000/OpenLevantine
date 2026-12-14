@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#ffffff">
 <link rel="preload" href="assets/coffee-b642747b1dc4.webp" as="image">
 <link rel="preload" href="assets/embroidery-2dcc074a66c1.webp" as="image">
-<link rel="preload" href="assets/heads-49088340ca10.bin" as="fetch" crossorigin>
+<link rel="preload" href="assets/heads-24002658a3a9.bin" as="fetch" crossorigin>
 <link rel="preload" href="assets/forms-736d2efc6f60.bin" as="fetch" crossorigin>
 <title>OpenLevantine · Levantine Arabic Dictionary</title>
 <meta name="description" content="Look up spoken Levantine Arabic, explore examples and word families, and study with interactive texts and subtitles.">
@@ -692,7 +692,6 @@ header:has(#quick:not(:empty)) nav{gap:19px}
 .underTitle .phon{font:italic 1.18rem/1.32 var(--serif);color:var(--sea)}
 .underTitle .say{color:var(--blue);background:var(--pale);border:0;width:32px;height:32px;min-width:32px;min-height:32px;padding:0}
 .underTitle .say.sounding{color:white;background:var(--blue)}
-.underTitle .flat{min-height:32px;min-width:28px;padding:0;color:var(--muted)}
 .underPos,.underParts{color:var(--muted);font-size:.88rem;line-height:1.4}
 .underParts{font:1.17rem/1.6 var(--arabic)}
 #underForms{flex:0 0 52%;min-width:0;margin-top:2px}
@@ -744,7 +743,6 @@ header:has(#quick:not(:empty)) nav{gap:19px}
  .watchForms>div{padding-left:6px}
  .underTitle .heroWord .ar{font-size:calc(1.88rem * var(--arabic-scale))}
  .underTitle .say{min-width:27px;width:27px;height:27px;min-height:27px}
- .underTitle .flat{min-width:24px}
  .underTitle .say svg{width:17px}
  .underTitle .phon{font-size:1.04rem}
  #underForms{flex-basis:53%}
@@ -1972,7 +1970,7 @@ async function inspectLive(v){
  slot.hidden=false;
  slot.innerHTML='<div class="underTitle"><div class="underLemma"><div class="heroWord"><h3>'+ar(heads[i][0])+'</h3>'+speaker(i)+'</div>'+
   '<div class="underMeta"><span class="trans phon">'+esc(roman(heads[i][1]))+'</span><span class="underPos">'+esc(heads[i][2].toLowerCase())+'</span></div></div>'+
-  '<div id="underForms"></div>'+btn('dismiss','Close definition','close','flat')+'</div>'+
+  '<div id="underForms"></div></div>'+
   (parts?'<div class="underParts">'+parts+'</div>':'')+
   '<div id="underGloss" role="status" aria-label="Meanings and examples">'+esc(focus||brief(i))+'</div>'+
   '<div id="underConjugation"></div>';
@@ -1990,7 +1988,6 @@ function studySwitch(k,on){
 }
 function studyClick(a,v,b){
  if(route==='watch'){
-  if(a==='dismiss')return clearWord();
   if(['prev','replay','toggle','next'].includes(a))return watchAction(a);
  }
  switch(a){
@@ -2010,7 +2007,7 @@ function studyClick(a,v,b){
 }
 // The initial word cards use a small subset of the original rows, with stable IDs.
 // No network request is necessary to display the home page or start typing.
-const assetsOL={"heads":"assets/heads-49088340ca10.bin","forms":"assets/forms-736d2efc6f60.bin","watch":"assets/season-e72f0e434dcb.json"};
+const assetsOL={"heads":"assets/heads-24002658a3a9.bin","forms":"assets/forms-736d2efc6f60.bin","watch":"assets/season-4c2a3a3c0ee7.json"};
 let lexReady=false,lexFailed=false,lexRequest=null,watchRequest=null;
 let lastSubmit=null, composingOL=false;
 // Browser timer throttling can hold background tabs for seconds per slice.
