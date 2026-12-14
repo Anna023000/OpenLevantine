@@ -101,7 +101,10 @@ def examples(rows):
                    + '</figure>' for a, t, e, *_ in rows if a)
 
 
-def form_tables(tables, inferred):
+PARTICIPLE_ROLES = ('active participle', 'active participle · feminine', 'active participle · plural')
+
+
+def form_tables(tables, inferred, participles):
     blocks = []
     for kind, rows in tables:
         label = 'Inflection' if kind == 'inflections' else 'Conjugation'
@@ -114,7 +117,7 @@ def form_tables(tables, inferred):
                              f'<bdi>{escape(value)}</bdi></{tag}>')
             lines.append('<tr>' + ''.join(cells) + '</tr>')
         blocks.append(f'<details><summary>{label}</summary><div class="table"><table aria-label="{label}">'
-                      + ''.join(lines) + '</table></div></details>')
+                      + ''.join(lines) + '</table></div>')
     if not tables:
         people = {'1sg': 'I', '2msg': 'You (m)', '2fsg': 'You (f)', '3msg': 'He', '3fsg': 'She',
                   '1pl': 'We', '2pl': 'You (pl)', '3pl': 'They'}
@@ -130,11 +133,18 @@ def form_tables(tables, inferred):
                 lines.append(f'<tr><th scope="row">{label}</th>{cells}</tr>')
             blocks.append('<details><summary>Conjugation · inferred</summary><p>Predicted from related verb patterns.</p>'
                           f'<div class="table"><table aria-label="Inferred conjugation"><tr><th scope="col">Person</th>'
-                          + headings + '</tr>' + ''.join(lines) + '</table></div></details>')
-    return ''.join(blocks)
+                          + headings + '</tr>' + ''.join(lines) + '</table></div>')
+    if participles:
+        conjugation = next((n for n, block in enumerate(blocks)
+                            if block.startswith('<details><summary>Conjugation')), None)
+        if conjugation is None:
+            blocks.append('<details><summary>Conjugation</summary>' + participles)
+        else:
+            blocks[conjugation] += participles
+    return ''.join(block + '</details>' for block in blocks)
 
 
-def sources(maknuune, wiktionary, references, audio):
+def sources(maknuune, wiktionary, references, audio, participle_table):
     items = []
     if maknuune:
         items.append(credit('https://sites.google.com/nyu.edu/palestine-lexicon/download', 'Maknuune')
@@ -145,6 +155,8 @@ def sources(maknuune, wiktionary, references, audio):
             items.append('English Wiktionary contributors · ' +
                          ' · '.join(credit(url, f'{label} {n}' if len(urls) > 1 else label)
                                     for n, url in enumerate(urls, 1)))
+    if participle_table:
+        items.append(f'Active participle checked against Lingualism · Palestinian Arabic Verbs · Table {int(participle_table)}')
     for n, (_, _, creator, url) in enumerate(audio, 1):
         items.append(credit(url, f'Recording {n} · Wikimedia Commons') + ' · ' + escape(creator)
                      + ' · Unedited MP3 · ' + credit(LICENSE, 'CC BY-SA 4.0'))
@@ -155,22 +167,46 @@ def sources(maknuune, wiktionary, references, audio):
 
 
 def render_record(head, record, sounds, roots):
-    word, pron, pos, _, root, _, record_id = head
-    definitions, forms, audio, extra, maknuune, wiki, tables, inferred, refs, genders, *construct = record
+    word, pron, pos, _, root, _, record_id, legacy_ids = head
+    definitions, forms, audio, extra, maknuune, wiki, tables, inferred, refs, genders = record[:10]
+    construct, participle_source = (record[10:] + [None, None])[:2]
     shapes = list(dict.fromkeys((a, t, role, region, derived, *(note + ['', ''])[:2])
                                for a, t, role, region, derived, *note in forms
-                               if role != 'phrase' and (a != word or (t and t != pron))))
+                               if role != 'phrase' and role not in PARTICIPLE_ROLES and (a != word or (t and t != pron))))
     def form_link(word, target):
         return link(word_url(slug(word)) + '#' + quote(target, safe=''), ar(word)) if target else ar(word)
+
+    participles = {}
+    if pos == 'Verb':
+        for a, t, role, region, derived, *note in forms:
+            if role in PARTICIPLE_ROLES:
+                participles.setdefault(role, (a, t, role, region, derived, *(note + ['', ''])[:2]))
+    if masculine := participles.get(PARTICIPLE_ROLES[0]):
+        shapes.append(masculine)
+    participle_table = ''
+    if participles:
+        cells = []
+        for role in PARTICIPLE_ROLES:
+            if form := participles.get(role):
+                a, t, _, _, derived, _, target = form
+                inferred_note = ' <span class="muted">inferred</span>' if derived else ''
+                cells.append(f'<td>{form_link(a, target)} {escape(roman(t))}{inferred_note}</td>')
+            else:
+                cells.append('<td>–</td>')
+        participle_table = ('<div class="table"><table aria-label="Active participle"><thead><tr><td></td>'
+                            '<th scope="col">Masculine</th><th scope="col">Feminine</th><th scope="col">Plural</th>'
+                            '</tr></thead><tbody><tr><th scope="row">Active participle</th>'
+                            + ''.join(cells) + '</tr></tbody></table></div>')
 
     def meaning(index, gloss):
         if index or not construct:
             return escape(gloss)
-        base_word, base_reading, target = construct[0]
+        base_word, base_reading, target = construct
         suffix = '' if gloss.lower().startswith('construct state of ') else ' · ' + escape(gloss)
         return f'Construct state of {form_link(base_word, target)} <i>({escape(roman(base_reading))})</i>{suffix}'
     readings = {a: roman(t) for a, t, *_ in forms if t}
-    content = [f'<section class="record" id="{escape(record_id)}"><h2>{ar(word)}'
+    anchors = ''.join(f'<span id="{escape(ident)}"></span>' for ident in legacy_ids)
+    content = [f'<section class="record" id="{escape(record_id)}">{anchors}<h2>{ar(word)}'
                + (f' <span class="pron">{escape(roman(pron))}</span>' if pron else '') + '</h2>']
     attributes = [pos, *genders]
     content.append('<p class="muted">' + escape(' · '.join(filter(None, attributes)))
@@ -191,7 +227,7 @@ def render_record(head, record, sounds, roots):
         content.append('<details><summary>Word forms</summary><ul class="forms">' + ''.join(
             f'<li>{form_link(a, target)} {escape(roman(t))} <span class="muted">{escape(" · ".join(filter(None, [role, region, "inferred" if derived else "", gloss])))}</span></li>'
             for a, t, role, region, derived, gloss, target in shapes) + '</ul></details>')
-    content.append(form_tables(tables, inferred))
+    content.append(form_tables(tables, inferred, participle_table))
     phrases = [(gloss, phrase, rows) for gloss, phrase, rows in definitions if phrase and gloss.strip()]
     if phrases:
         items = ''.join(f'<li><strong>{ar(phrase)}</strong> <span class="pron">{escape(readings.get(phrase, ""))}</span>'
@@ -201,7 +237,7 @@ def render_record(head, record, sounds, roots):
     if family:
         content.append('<h3>Word family</h3><ul class="inline">' + ''.join(
             f'<li>{link(word_url(key), ar(key.replace("-", " ")))}</li>' for key in family) + '</ul>')
-    content.append(sources(maknuune, wiki, refs, audio))
+    content.append(sources(maknuune, wiki, refs, audio, participle_source))
     content.append(f'<p>{link("/#dictionary?id=" + quote(record_id, safe=""), "Open in interactive dictionary")}</p></section>')
     return '\n'.join(content)
 
