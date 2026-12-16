@@ -1,6 +1,6 @@
 """Build crawlable dictionary and blog pages from the public Pages artifact."""
 import argparse
-from collections import defaultdict
+from collections import Counter, defaultdict
 import hashlib
 from html import escape
 import json
@@ -60,7 +60,7 @@ def word_url(key):
     return '/dictionary/' + quote(key, safe='') + '/'
 
 
-def page(origin, url, title, summary, content, breadcrumb=''):
+def page(origin, url, title, summary, content):
     full_title = escape(title + ' | OpenLevantine')
     canonical = escape(origin + url)
     summary = escape(summary)
@@ -83,10 +83,9 @@ def page(origin, url, title, summary, content, breadcrumb=''):
 <a class="skip" href="#content">Skip to content</a>
 <header class="mast"><div class="container">
 <a class="brand" href="/">OpenLevantine</a>
-<nav aria-label="Main"><a href="/">Search</a><a href="/dictionary/">Browse</a><a href="/blog/">Blog</a></nav>
+<nav aria-label="Main"><a href="/">Search</a><a href="/blog/">Blog</a></nav>
 </div></header>
 <main id="content" class="container">
-{breadcrumb}
 {content}
 </main>
 <footer class="container"><a href="/">OpenLevantine</a> · Palestinian and Levantine Arabic</footer>
@@ -352,41 +351,30 @@ def groups_from_site(site):
     return groups, roots, skipped
 
 
-def index_pages(write, groups):
-    buckets = defaultdict(list)
-    for key in sorted(groups, key=lambda s: (s.translate(ALIF), s)):
+def redirect_browse_pages(site, groups):
+    """Keep old directory links working without generating indexable browse pages."""
+    buckets = Counter()
+    for key in groups:
         first = key[0].translate(ALIF)
         letter = INITIALS.get(first, first)
-        buckets[letter if letter in ALPHABET else 'other'].append(key)
-    headings = [(letter, ar(letter)) for letter in ALPHABET if letter in buckets]
-    if 'other' in buckets:
-        headings.append(('other', 'Other spellings'))
-    links = ''.join(f'<li>{link("/dictionary/browse/" + quote(letter) + "/", label)} '
-                    f'<small>{len(buckets[letter]):,}</small></li>' for letter, label in headings)
-    write('/dictionary/', 'Browse the Levantine Arabic Dictionary',
-          'Browse Levantine Arabic dictionary headwords and phrases by Arabic letter.',
-          '<h1>Browse the Levantine Arabic Dictionary</h1>'
-          '<p>Select a letter to find words and phrases. You can also '
-          '<a href="/">search by English meaning, Arabic spelling or transliteration</a>.</p>'
-          f'<ul class="letters">{links}</ul>')
+        buckets[letter if letter in ALPHABET else 'other'] += 1
+    paths = [site / 'dictionary', site / 'dictionary' / 'browse']
     page_size = 180
-    for letter, label in headings:
-        keys = buckets[letter]
-        base = '/dictionary/browse/' + quote(letter) + '/'
-        letter_title = 'Other spellings' if letter == 'other' else f'Words starting with {letter}'
-        count = (len(keys) + page_size - 1) // page_size
-        for n in range(1, count + 1):
-            url = base if n == 1 else f'{base}{n}/'
-            pages = ' '.join(f'<span aria-current="page">{i}</span>' if i == n
-                             else link(base if i == 1 else f'{base}{i}/', str(i)) for i in range(1, count + 1))
-            items = ''.join(f'<li>{link(word_url(k), ar(plain(groups[k][0][0][0])))}</li>'
-                            for k in keys[(n - 1) * page_size:n * page_size])
-            title = letter_title + (f' · Page {n}' if count > 1 else '')
-            heading = label if letter == 'other' else f'Words starting with {label}'
-            paging = f'<nav class="pages" aria-label="Word-list pages">{pages}</nav>' if count > 1 else ''
-            write(url, title, f'{title} in the OpenLevantine dictionary.',
-                  f'<h1>{heading}</h1><ul class="word-list">{items}</ul>{paging}',
-                  '<p class="breadcrumb"><a href="/dictionary/">Browse dictionary</a></p>')
+    for letter, size in buckets.items():
+        base = site / 'dictionary' / 'browse' / letter
+        count = (size + page_size - 1) // page_size
+        paths.extend(base if n == 1 else base / str(n) for n in range(1, count + 1))
+    html = '''<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta http-equiv="refresh" content="0; url=/">
+<title>OpenLevantine</title></head>
+<body><a href="/">Open the OpenLevantine dictionary</a></body></html>
+'''
+    for directory in paths:
+        directory.mkdir(parents=True, exist_ok=True)
+        with (directory / 'index.html').open('x', encoding='utf-8') as handle:
+            handle.write(html)
+    return len(paths)
 
 
 def blog_article(post):
@@ -520,9 +508,6 @@ def update_home(site, origin):
                         f'<meta property="og:url" content="{escape(origin)}/">\n<link rel="canonical"', 1)
     replace('<main id="main"></main>', '<main id="main"><section class="wrap"><h1>Levantine Arabic Dictionary</h1>'
             f'<p>{escape(SITE_DESC)}</p></section></main>')
-    replace('<span>OpenLevantine</span><button data-act="credits">',
-            '<span>OpenLevantine</span><a href="/dictionary/">Browse dictionary</a>'
-            '<button data-act="credits">')
     replace(r'(?:^|\n)  el\.innerHTML=full\?crumbs', '''
   if(full&&defs.some(s=>s[0].trim())){
    const url='/dictionary/'+encodeURIComponent(plain(head).replaceAll(' ','-'))+'/#'+encodeURIComponent(heads[i][6]);
@@ -541,22 +526,21 @@ def build(site):
     post, = json.loads((HERE / 'blog.json').read_text(encoding='utf-8'))
     sounds = {path.name for path in (site / 'sounds').glob('*.mp3')}
     urls = ['/']
-    def write(url, title, summary, content, breadcrumb='', entries=None):
+    def write(url, title, summary, content, *, entries=None):
         out = site / unquote(url).strip('/') / 'index.html'
         out.parent.mkdir(parents=True, exist_ok=True)
-        html = page(origin, url, title, summary, content, breadcrumb)
+        html = page(origin, url, title, summary, content)
         if entries is not None:
             html = interactive_word_page(html, url, entries, app)
         with out.open('x', encoding='utf-8') as handle:
             handle.write(html)
         urls.append(url)
-    index_pages(write, groups)
+    redirects = redirect_browse_pages(site, groups)
     update_home(site, origin)
     app = word_app(site)
     urls.extend(('/blog/', write_blog(site, origin, post)))
-    breadcrumb = '<p class="breadcrumb"><a href="/dictionary/">Browse dictionary</a></p>'
     for key, entries in sorted(groups.items()):
-        write(word_url(key), *render_word(plain(entries[0][0][0]), entries, sounds, roots), breadcrumb, entries=entries)
+        write(word_url(key), *render_word(plain(entries[0][0][0]), entries, sounds, roots), entries=entries)
     if len(urls) > 50_000:
         raise ValueError('Split the sitemap before exceeding 50,000 URLs.')
     entries = ET.Element('urlset', xmlns='http://www.sitemaps.org/schemas/sitemap/0.9')
@@ -566,7 +550,7 @@ def build(site):
     ET.ElementTree(entries).write(site / 'sitemap.xml', encoding='utf-8', xml_declaration=True)
     (site / 'robots.txt').write_text(f'User-agent: *\nDisallow:\n\nSitemap: {origin}/sitemap.xml\n', encoding='utf-8')
     (site / 'assets' / 'dictionary-pages.css').write_bytes((HERE / 'style.css').read_bytes())
-    print(f'{len(groups):,} word pages, one blog article, {len(urls):,} sitemap URLs. '
+    print(f'{len(groups):,} word pages, one blog article, {len(urls):,} sitemap URLs, {redirects} browse redirects. '
           f'{skipped} records without a published definition omitted.')
 
 

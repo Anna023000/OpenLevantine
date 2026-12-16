@@ -15,6 +15,8 @@ class Document(HTMLParser):
         self.anchors = set()
         self.canonicals = []
         self.descriptions = []
+        self.refresh = []
+        self.word_entry = False
         self.headings = 0
         self.titles = 0
         self.feed(path.read_text(encoding='utf-8'))
@@ -32,6 +34,10 @@ class Document(HTMLParser):
             self.canonicals.append(attr['href'])
         if tag == 'meta' and attr.get('name') == 'description':
             self.descriptions.append(attr.get('content'))
+        if tag == 'meta' and attr.get('http-equiv') == 'refresh':
+            self.refresh.append(attr.get('content'))
+        if tag == 'main' and 'data-word-entries' in attr:
+            self.word_entry = True
         if tag in {'a', 'link', 'audio', 'script', 'img'}:
             target = attr.get('href') or attr.get('src')
             if target:
@@ -59,10 +65,19 @@ def check(site):
         doc = Document(page)
         assert doc.canonicals == [url], url
         assert doc.headings == doc.titles == len(doc.descriptions) == 1 and doc.descriptions[0], url
+        assert not doc.refresh, url
+        if path.startswith('/dictionary/'):
+            assert doc.word_entry and path != '/dictionary/' and not path.startswith('/dictionary/browse/'), url
         docs[path] = doc
         paths.add(page.resolve())
     expected = {p.resolve() for p in site.rglob('index.html')}
-    assert paths == expected, 'Each generated page needs a sitemap entry.'
+    retired = expected - paths
+    assert (site / 'dictionary/index.html').resolve() in retired
+    for page in retired:
+        name = page.relative_to(site.resolve()).as_posix()
+        assert name == 'dictionary/index.html' or name.startswith('dictionary/browse/'), name
+        redirect = Document(page)
+        assert redirect.refresh == ['0; url=/'] and redirect.links == ['/'] and not redirect.headings, name
 
     edges = {}
     for path, doc in docs.items():
@@ -72,6 +87,7 @@ def check(site):
             if parsed.netloc != domain or parsed.scheme != 'https':
                 continue
             target = unquote(parsed.path)
+            assert target != '/dictionary/' and not target.startswith('/dictionary/browse/'), (path, href)
             if target in docs:
                 fragment = unquote(parsed.fragment)
                 # The home app uses hash routing for its interactive views.
@@ -86,7 +102,7 @@ def check(site):
         for target in edges[pending.popleft()] - visited:
             visited.add(target)
             pending.append(target)
-    assert visited == set(docs), f'{len(docs) - len(visited)} pages lack a crawlable path from the homepage.'
+    assert all(docs[path].word_entry for path in set(docs) - visited), 'Non-dictionary content must be reachable from the homepage.'
 
     def body(path):
         return (site / path.strip('/') / 'index.html').read_text(encoding='utf-8')
@@ -105,7 +121,7 @@ def check(site):
     assert 'BlogPosting' in body(blog_path)
     assert not (site / 'guides').exists()
     assert 'Permanent link to this entry' in body('/')
-    print(f'Checked {len(docs):,} canonical pages, static assets, and internal links.')
+    print(f'Checked {len(docs):,} canonical pages, {len(retired)} browse redirects, static assets, and internal links.')
 
 
 if __name__ == '__main__':
