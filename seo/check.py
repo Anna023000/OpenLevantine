@@ -3,6 +3,7 @@ from collections import deque
 from html.parser import HTMLParser
 import json
 from pathlib import Path
+import struct
 import sys
 from urllib.parse import unquote, urljoin, urlsplit
 from xml.etree import ElementTree as ET
@@ -14,6 +15,7 @@ class Document(HTMLParser):
         self.links = []
         self.anchors = set()
         self.canonicals = []
+        self.icons = []
         self.descriptions = []
         self.refresh = []
         self.word_entry = False
@@ -32,6 +34,8 @@ class Document(HTMLParser):
             self.titles += 1
         if tag == 'link' and attr.get('rel') == 'canonical':
             self.canonicals.append(attr['href'])
+        if tag == 'link' and attr.get('rel') == 'icon':
+            self.icons.append((attr.get('href'), attr.get('type'), attr.get('sizes')))
         if tag == 'meta' and attr.get('name') == 'description':
             self.descriptions.append(attr.get('content'))
         if tag == 'meta' and attr.get('http-equiv') == 'refresh':
@@ -54,6 +58,9 @@ def check(site):
     assert entries and len(entries) == len(set(entries)) <= 50_000
     assert sitemap.stat().st_size < 50_000_000
     assert f'Sitemap: {origin}/sitemap.xml' in (site / 'robots.txt').read_text()
+    favicon = (site / 'favicon.png').read_bytes()
+    assert favicon.startswith(b'\x89PNG\r\n\x1a\n') and favicon[12:16] == b'IHDR'
+    assert struct.unpack('>II', favicon[16:24]) == (96, 96)
     docs = {}
     paths = set()
     for url in entries:
@@ -64,6 +71,7 @@ def check(site):
         page = site / path.strip('/') / 'index.html'
         doc = Document(page)
         assert doc.canonicals == [url], url
+        assert doc.icons == [('/favicon.png', 'image/png', '96x96')], url
         assert doc.headings == doc.titles == len(doc.descriptions) == 1 and doc.descriptions[0], url
         assert not doc.refresh, url
         if path.startswith('/dictionary/'):

@@ -21,6 +21,8 @@ LICENSE = 'https://creativecommons.org/licenses/by-sa/4.0/'
 SITE_TITLE = 'OpenLevantine – Free Levantine Arabic Dictionary'
 SITE_DESC = ('A free Levantine Arabic dictionary focused on Palestinian Arabic, with English meanings, '
              'pronunciation, word forms and example sentences.')
+FAVICON_FILENAME = 'favicon.png'
+FAVICON_LINK = f'<link rel="icon" type="image/png" sizes="96x96" href="/{FAVICON_FILENAME}">'
 
 
 def plain(word):
@@ -72,6 +74,7 @@ def page(origin, url, title, summary, content):
 <title>{full_title}</title>
 <meta name="description" content="{summary}">
 <link rel="canonical" href="{canonical}">
+{FAVICON_LINK}
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="OpenLevantine">
 <meta property="og:title" content="{full_title}">
@@ -494,6 +497,7 @@ def update_home(site, origin):
 
     replace(r'<title>[^<]*</title>', f'<title>{escape(SITE_TITLE)}</title>')
     replace(r'<meta name="description" content="[^"]*">', f'<meta name="description" content="{escape(SITE_DESC)}">')
+    replace(r'<link rel="icon" href="[^"]+">', FAVICON_LINK)
     # Keep the same title once the interactive router renders the landing page.
     title = json.dumps(SITE_TITLE, ensure_ascii=False)
     replace(r"document\.title='OpenLevantine · '\+\(route==='dictionary'\?'Levantine Arabic Dictionary':route==='watch'\?'Watch':'Read'\);",
@@ -536,6 +540,7 @@ def build(site):
             handle.write(html)
         urls.append(url)
     redirects = redirect_browse_pages(site, groups)
+    copyfile(HERE / FAVICON_FILENAME, site / FAVICON_FILENAME)
     update_home(site, origin)
     app = word_app(site)
     urls.extend(('/blog/', write_blog(site, origin, post)))
