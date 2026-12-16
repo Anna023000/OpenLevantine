@@ -1,6 +1,7 @@
 """Build crawlable dictionary and blog pages from the public Pages artifact."""
 import argparse
 from collections import defaultdict
+import hashlib
 from html import escape
 import json
 from pathlib import Path
@@ -92,6 +93,69 @@ def page(origin, url, title, summary, content, breadcrumb=''):
 </body>
 </html>
 '''
+
+
+def word_app(site):
+    """Reuse the released dictionary UI at crawlable word URLs."""
+    home = (site / 'index.html').read_text(encoding='utf-8')
+    body, = re.findall(r'<body>(.*?)</body>', home, re.S)
+    css, = re.findall(r'<style>(.*?)</style>', home, re.S)
+    shell, _, _ = body.partition('<script>')
+    scripts = re.findall(r'<script>(.*?)</script>', body, re.S)
+    if not scripts or shell.count('<main id="main">') != 1:
+        raise ValueError('Cannot reuse the interactive dictionary layout.')
+    script = '\n;\n'.join(scripts)
+    route = "location.hash.slice(1).split('?')"
+    navigation = "function goto(k){if(location.hash==='#'+k)renderPage();else location.hash=k}"
+    if script.count(route) != 1 or script.count(navigation) != 1:
+        raise ValueError('Review the interactive dictionary routing.')
+    script = script.replace(route, "initialWordHash().slice(1).split('?')", 1)
+    script = script.replace(navigation, "function goto(k){location.assign('/#'+k)}", 1)
+    script = """'use strict';
+function initialWordHash(){
+ const entries=JSON.parse(document.querySelector('main').dataset.wordEntries);
+ let hash='';
+ try{hash=decodeURIComponent(location.hash.slice(1))}catch{}
+ const selected=entries.find(([id,...aliases])=>id===hash||aliases.includes(hash));
+ return '#dictionary?id='+encodeURIComponent((selected||entries[0])[0]);
+}
+""" + script
+    css = css.replace('"assets/', '"/assets/') + '''
+.entryLoading { display: none; }
+.entryAppStarting .entryLoading { display: block; }
+.entryAppStarting .wordFallback { display: none; }
+'''
+
+    def asset(name, data, extension):
+        encoded = data.encode('utf-8')
+        path = f'assets/{name}-{hashlib.sha256(encoded).hexdigest()[:12]}.{extension}'
+        (site / path).write_bytes(encoded)
+        return '/' + path
+
+    return (shell.replace('href="#', 'href="/#'),
+            asset('entry-app', css, 'css'), asset('entry-app', script, 'js'))
+
+
+def interactive_word_page(html, url, entries, app):
+    shell, css, script = app
+    template, _, old_body = html.partition('<body>')
+    content, = re.findall(r'<main id="content" class="container">(.*?)</main>', old_body, re.S)
+    # Preserve the original HTML and its individual entry anchors for readers without JS.
+    ids = [[head[6], *head[7]] for head, _ in entries]
+    dataset = f'data-word-entries="{escape(json.dumps(ids, ensure_ascii=False))}"'
+    content = content.replace('href="#', f'href="{escape(url)}#')
+    content = (f'<main id="main" {dataset}>'
+               '<div class="wrap entryLoading" role="status">Loading dictionary…</div>'
+               f'<section class="wrap container wordFallback" id="content">{content}</section></main>')
+    shell = re.sub(r'<main id="main">.*?</main>', lambda _: content, shell, count=1, flags=re.S)
+    css_link = f'<link rel="stylesheet" href="{css}">'
+    template = template.replace('<link rel="stylesheet" href="/assets/dictionary-pages.css">',
+                                css_link + '\n<base href="/">', 1)
+    template = template.replace('</head>',
+                                "<script>document.documentElement.classList.add('entryAppStarting')</script>\n</head>", 1)
+    return (template + '<body>' + shell
+            + f'<script defer src="{script}" onerror="document.documentElement.classList.remove(\'entryAppStarting\')"></script>'
+            + '</body>\n</html>\n')
 
 
 def examples(rows):
@@ -477,18 +541,22 @@ def build(site):
     post, = json.loads((HERE / 'blog.json').read_text(encoding='utf-8'))
     sounds = {path.name for path in (site / 'sounds').glob('*.mp3')}
     urls = ['/']
-    def write(url, title, summary, content, breadcrumb=''):
+    def write(url, title, summary, content, breadcrumb='', entries=None):
         out = site / unquote(url).strip('/') / 'index.html'
         out.parent.mkdir(parents=True, exist_ok=True)
+        html = page(origin, url, title, summary, content, breadcrumb)
+        if entries is not None:
+            html = interactive_word_page(html, url, entries, app)
         with out.open('x', encoding='utf-8') as handle:
-            handle.write(page(origin, url, title, summary, content, breadcrumb))
+            handle.write(html)
         urls.append(url)
     index_pages(write, groups)
     update_home(site, origin)
+    app = word_app(site)
     urls.extend(('/blog/', write_blog(site, origin, post)))
     breadcrumb = '<p class="breadcrumb"><a href="/dictionary/">Browse dictionary</a></p>'
     for key, entries in sorted(groups.items()):
-        write(word_url(key), *render_word(plain(entries[0][0][0]), entries, sounds, roots), breadcrumb)
+        write(word_url(key), *render_word(plain(entries[0][0][0]), entries, sounds, roots), breadcrumb, entries=entries)
     if len(urls) > 50_000:
         raise ValueError('Split the sitemap before exceeding 50,000 URLs.')
     entries = ET.Element('urlset', xmlns='http://www.sitemaps.org/schemas/sitemap/0.9')

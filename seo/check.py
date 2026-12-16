@@ -96,7 +96,9 @@ def check(site):
     assert 'I want' in biddi and '<audio' in biddi and 'Wiktionary' in biddi
     assert 'mk-26910' in coffee and 'mk-26911' in coffee and 'coffeehouse' in coffee
     assert 'Sources &amp; credits' in coffee and 'CC BY-SA 4.0' in coffee
-    assert '<script' not in biddi and '<script' not in coffee
+    for word in (biddi, coffee, body('/dictionary/إفتاء/')):
+        assert 'data-word-entries=' in word and 'class="wrap container wordFallback"' in word
+        assert '<script defer src="/assets/entry-app-' in word and '<base href="/">' in word
     post, = json.loads(Path(__file__).with_name('blog.json').read_text(encoding='utf-8'))
     blog_path = '/blog/' + post['slug'] + '/'
     assert blog_path in edges['/blog/']
