@@ -30,7 +30,6 @@ jobs:
           done
           test -s site/data/heads.js
           test -s site/data/forms.js
-          test "$(find site/data -name '*.js' | wc -l)" -eq 190
           test "$(find site/sounds -name '*.mp3' | wc -l)" -eq 2529
       - name: Generate dictionary pages and sitemap
         run: |

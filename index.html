@@ -6,8 +6,8 @@
 <meta name="theme-color" content="#ffffff">
 <link rel="preload" href="assets/coffee-b642747b1dc4.webp" as="image">
 <link rel="preload" href="assets/embroidery-2dcc074a66c1.webp" as="image">
-<link rel="preload" href="assets/heads-482e32115c4d.bin" as="fetch" crossorigin>
-<link rel="preload" href="assets/forms-6a06c6d603c3.bin" as="fetch" crossorigin>
+<link rel="preload" href="assets/heads-e609bd57f676.bin" as="fetch" crossorigin>
+<link rel="preload" href="assets/forms-36dbe91c0bec.bin" as="fetch" crossorigin>
 <title>OpenLevantine · Levantine Arabic Dictionary</title>
 <meta name="description" content="Look up spoken Levantine Arabic, explore examples and word families, and study with interactive texts and subtitles.">
 <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MCA0OCIgZmlsbD0ibm9uZSI+CjxjaXJjbGUgY3g9IjI1IiBjeT0iMTYiIHI9IjkiIGZpbGw9IiNlZmFiM2MiLz48cGF0aCBzdHJva2U9IiNmNWE1MmMiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLXdpZHRoPSIyLjUiIGQ9Ik0yNSAxdjJNMTEgNWwyIDJtLTkgNyAzIDFNMzkgNWwtMiAybTkgNy0zIDEiLz4KPHBhdGggZmlsbD0iIzgyMjEyZSIgZD0iTTQgMThjOSAwIDE3IDQgMjEgMTAgNC02IDEyLTEwIDIxLTEwdjE0Yy05IDAtMTYgMy0yMSA4LTYtNi0xNC04LTIxLTh6Ii8+PHBhdGggZD0iTTIgMzdjOCAwIDE2IDMgMjMgOCA3LTUgMTUtOCAyMy04IiBzdHJva2U9IiNiYjUzNTEiIHN0cm9rZS13aWR0aD0iMy4zIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48cGF0aCBkPSJNMjUgMjl2MTAiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIyIi8+PC9zdmc+Cg==">
@@ -638,6 +638,14 @@ header:has(#quick:not(:empty)) nav{gap:19px}
 .seriesTitle .watchChoice{width:100%}
 .seriesTitle .watchChoice select{padding-left:46px;font-weight:650}
 .watchFilm .bar button:disabled{opacity:.4;cursor:default}
+.watchSave{display:flex;align-items:baseline;flex-wrap:wrap;gap:8px 12px;margin-top:14px}
+.watchSave button{border:1px solid var(--line);border-radius:6px;padding:6px 10px;color:var(--blue);font-weight:600}
+.watchSave button:disabled{opacity:.65;cursor:default}
+.watchSave select{max-width:100%;min-width:0;padding-block:5px;font-size:.92rem;color:var(--blue)}
+.watchSave form{display:flex;flex:1 0 100%;align-items:center;flex-wrap:wrap;gap:6px}
+.watchSave input{margin:0;min-width:0;max-width:100%;padding:6px 8px;font-size:.92rem;border:1px solid var(--line);border-radius:6px}
+.watchSave p{margin:0;color:var(--muted);font-size:.86rem;flex:1 0 100%}
+.watchSave p:empty{display:none}
 .cueEnglish{font:1.18rem/1.55 -apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;color:var(--ink);margin:12px 0 0;text-wrap:pretty;overflow-wrap:anywhere}
 #cueTime{white-space:pre}
 .watchRead #cueMessage{font-size:.9rem}
@@ -789,7 +797,7 @@ header:has(#quick:not(:empty)) nav{gap:19px}
 <footer><div class="wrap ft"><span>OpenLevantine</span><button data-act="credits">Sources &amp; licenses</button><button data-act="help">Keyboard shortcuts</button></div></footer>
 <dialog id="modal"></dialog><div role="status" id="notice"></div>
 <script>
-window.OL={heads:Object.assign(new Array(18757),{"263":["أَنَا","ʔana","Pronoun","I; me","","2529bd33394f88e874a1.mp3","mk-568",[]],"322":["آَه","ʔaːh","Interjection","yes","ء.و.ه","","mk-665",[]],"400":["بَحَر","baħar","Noun","sea; meter (poetry); meter (poetry); sea","ب.ح.ر","b6c5e18b9ef0641abadb.mp3","mk-812",[]],"1327":["بَيت","beːt","Noun","house; verse","ب.ي.ت","e0f773e06ea779891890.mp3","mk-2684",[]],"5443":["مَرْحَبَا","marħaba","Interjection","Hello!; Hi!","ر.ح.ب","374051115703427dc75a.mp3","mk-11291",[]],"5959":["رَايِح","raːyiħ","Active participle","going","ر.و.ح","9219adda98ac281336ef.mp3","mk-12350",[]],"6982":["سُكَّر","su(k)(k)ar","Noun","sugar","س.ك.ر","81d20ed225b4edb6ff19.mp3","mk-14501",[]],"7453":["شَاي","ʃaːy","Noun","tea","","70c147e08eaac63007aa.mp3","mk-15460",[]],"7500":["شُبَّاك","ʃubbaːk","Noun","window","ش.ب.ك","bd98e3e31a5a705d4995.mp3","mk-15561",[]],"7672":["شِرِب","ʃirib","Verb","drink","ش.ر.ب","ce6c3488043b848347af.mp3","mk-15924",[]],"8029":["شُكْرَا","ʃukran","Interjection","Thank you!","ش.ك.ر","249e2fe60b468fae8217.mp3","mk-16682",[]],"8247":["شُو","ʃuː","Interrogative pronoun","what","ش.و","c7fbc8f66f8676914826.mp3","mk-17122",[]],"8422":["صَاحِب","sˤaːħib","Noun","friend; companion; owner","ص.ح.ب","c74d67dc10bad434855d.mp3","mk-17472",[]],"11906":["فِنْجَان","fin(dʒ)aːn","Noun","cup","ف.ن.ج.ن","4588aa233aa474aad374.mp3","mk-24732",[]],"12244":["قَرِيب","(q)ariːb","Adjective","close; near","ق.ر.ب","9f49454e76cbd163ae4c.mp3","mk-25434",[]],"12932":["قَهْوِة","(q)ahwe","Noun","coffee; coffeehouse","ق.ه.و","068e7696e5e6093d2f97.mp3","mk-26910",[]],"13662":["كَمَان","kamaːn","Adverb","as well; also","ك.م.ن","ebaa759ca0f6919b0615.mp3","mk-28395",[]],"13804":["لَا","laː","Interjection","No!","","","mk-28664",[]],"14854":["مَع","maʕ","Preposition","with; have; possess","","3c282643c55e64654922.mp3","mk-30887",[]],"15010":["مِن","min","Preposition","from","م.ن","eff5d3f17e814d2fdf99.mp3","mk-31214",[]],"15115":["مَيّ","maˤyy","Noun","water","م.و.ه","63afea59805a7b9248ca.mp3","mk-31436",[]],"17434":["يَلَّا","yalla","Interjection","come on!","","5404c8e910e643b17f78.mp3","mk-36260",[]],"17446":["يَوم","yoːm","Noun","day","ي.و.م","afea61df56bd0873b385.mp3","mk-36281",[]],"17561":["أهلا و سهلا","ʔahla w-sahla","Interjection","welcome; you're welcome (as a reply to شكرا (šukran, “thank you”))","","020f478d322469f5c1a5.mp3","أهلا وسهلا#Interjection_3",[]],"17671":["اليوم","il-yōm","Adverb","today","","d00bd8b23f9478c0b4b9.mp3","اليوم#Adverb_5",[]],"17747":["بدّ","bidd-","Preposition","want; need; require; (auxiliary) will, going to","","","بد#Preposition_2",[]],"17753":["بدي","biddi","Verb","I want","","329afff7abe6fb1bc669.mp3","بدي#Verb_4",[]],"17985":["جنب","janb","Preposition","next to, beside","","7086b45609b500207786.mp3","جنب#Preposition_3",[]],"18033":["حيفا","ḥēfa","Proper noun","Haifa (a port city in northern Israel)","","09f25df81c0a7e85d48c.mp3","حيفا#Proper_noun_2",[]],"18323":["على فكرة","ʕala fikra","Adverb","by the way","","9d770bdd936f15e5d938.mp3","على فكرة#Adverb_2",[]],"18328":["عن جد","ʕan jadd","Interjection","really!, seriously!","","14f82991f3922b75caae.mp3","عن جد#Interjection",[]],"18430":["كتير","ktīr","Adverb","very","","54b16a4b99ba2e89e688.mp3","كتير#Adverb_4",[]],"18440":["كلّ","kull","Determiner","(in an indefinite phrase) every, each","","c3596b56a055c4bba5a2.mp3","كل#Determiner_2",[]],"18504":["لو سمحت","law samaḥt","Phrase","please, excuse me","","c1b27d63971bf8ddceb0.mp3","لو سمحت#Phrase_3",[]],"18574":["مع السلامة","maʕ is-salāme","Interjection","goodbye","","834a93ee9b61010af951.mp3","مع السلامة#Interjection_3",[]],"18613":["من دون","min dūn","Preposition","without","","eda6aa3cd5dcc5849f6d.mp3","من دون#Preposition_2",[]],"18739":["يا ريت","ya rēt","Phrase","I wish","","aec5bab00690529c0fbc.mp3","يا ريت#Phrase_3",[]]})}
+window.OL={heads:Object.assign(new Array(18805),{"263":["أَنَا","ʔana","Pronoun","I; me","","2529bd33394f88e874a1.mp3","mk-568",[]],"322":["آَه","ʔaːh","Interjection","yes","ء.و.ه","","mk-665",[]],"400":["بَحَر","baħar","Noun","sea; meter (poetry); meter (poetry); sea","ب.ح.ر","b6c5e18b9ef0641abadb.mp3","mk-812",[]],"1327":["بَيت","beːt","Noun","house; verse","ب.ي.ت","e0f773e06ea779891890.mp3","mk-2684",[]],"5443":["مَرْحَبَا","marħaba","Interjection","Hello!; Hi!","ر.ح.ب","374051115703427dc75a.mp3","mk-11291",[]],"5959":["رَايِح","raːyiħ","Active participle","going","ر.و.ح","9219adda98ac281336ef.mp3","mk-12350",[]],"6982":["سُكَّر","su(k)(k)ar","Noun","sugar","س.ك.ر","81d20ed225b4edb6ff19.mp3","mk-14501",[]],"7453":["شَاي","ʃaːy","Noun","tea","","70c147e08eaac63007aa.mp3","mk-15460",[]],"7500":["شُبَّاك","ʃubbaːk","Noun","window","ش.ب.ك","bd98e3e31a5a705d4995.mp3","mk-15561",[]],"7672":["شِرِب","ʃirib","Verb","drink","ش.ر.ب","ce6c3488043b848347af.mp3","mk-15924",[]],"8029":["شُكْرَا","ʃukran","Interjection","Thank you!","ش.ك.ر","249e2fe60b468fae8217.mp3","mk-16682",[]],"8247":["شُو","ʃuː","Interrogative pronoun","what","ش.و","c7fbc8f66f8676914826.mp3","mk-17122",[]],"8422":["صَاحِب","sˤaːħib","Noun","friend; companion; owner","ص.ح.ب","c74d67dc10bad434855d.mp3","mk-17472",[]],"11906":["فِنْجَان","fin(dʒ)aːn","Noun","cup","ف.ن.ج.ن","4588aa233aa474aad374.mp3","mk-24732",[]],"12244":["قَرِيب","(q)ariːb","Adjective","close; near","ق.ر.ب","9f49454e76cbd163ae4c.mp3","mk-25434",[]],"12932":["قَهْوِة","(q)ahwe","Noun","coffee; coffeehouse","ق.ه.و","068e7696e5e6093d2f97.mp3","mk-26910",[]],"13662":["كَمَان","kamaːn","Adverb","as well; also","ك.م.ن","ebaa759ca0f6919b0615.mp3","mk-28395",[]],"13804":["لَا","laː","Interjection","No!","","","mk-28664",[]],"14854":["مَع","maʕ","Preposition","with; have; possess","","3c282643c55e64654922.mp3","mk-30887",[]],"15010":["مِن","min","Preposition","from","م.ن","eff5d3f17e814d2fdf99.mp3","mk-31214",[]],"15115":["مَيّ","maˤyy","Noun","water","م.و.ه","63afea59805a7b9248ca.mp3","mk-31436",[]],"17434":["يَلَّا","yalla","Interjection","come on!","","5404c8e910e643b17f78.mp3","mk-36260",[]],"17446":["يَوم","yoːm","Noun","day","ي.و.م","afea61df56bd0873b385.mp3","mk-36281",[]],"17561":["أهلا و سهلا","ʔahla w-sahla","Interjection","welcome; you're welcome (as a reply to شكرا (šukran, “thank you”))","","020f478d322469f5c1a5.mp3","أهلا وسهلا#Interjection_3",[]],"17671":["اليوم","il-yōm","Adverb","today","","d00bd8b23f9478c0b4b9.mp3","اليوم#Adverb_5",[]],"17747":["بدّ","bidd-","Preposition","want; need; require; (auxiliary) will, going to","","","بد#Preposition_2",[]],"17753":["بدي","biddi","Verb","I want","","329afff7abe6fb1bc669.mp3","بدي#Verb_4",[]],"17985":["جنب","janb","Preposition","next to, beside","","7086b45609b500207786.mp3","جنب#Preposition_3",[]],"18033":["حيفا","ḥēfa","Proper noun","Haifa (a port city in northern Israel)","","09f25df81c0a7e85d48c.mp3","حيفا#Proper_noun_2",[]],"18323":["على فكرة","ʕala fikra","Adverb","by the way","","9d770bdd936f15e5d938.mp3","على فكرة#Adverb_2",[]],"18328":["عن جد","ʕan jadd","Interjection","really!, seriously!","","14f82991f3922b75caae.mp3","عن جد#Interjection",[]],"18430":["كتير","ktīr","Adverb","very","","54b16a4b99ba2e89e688.mp3","كتير#Adverb_4",[]],"18440":["كلّ","kull","Determiner","(in an indefinite phrase) every, each","","c3596b56a055c4bba5a2.mp3","كل#Determiner_2",[]],"18504":["لو سمحت","law samaḥt","Phrase","please, excuse me","","c1b27d63971bf8ddceb0.mp3","لو سمحت#Phrase_3",[]],"18574":["مع السلامة","maʕ is-salāme","Interjection","goodbye","","834a93ee9b61010af951.mp3","مع السلامة#Interjection_3",[]],"18613":["من دون","min dūn","Preposition","without","","eda6aa3cd5dcc5849f6d.mp3","من دون#Preposition_2",[]],"18739":["يا ريت","ya rēt","Phrase","I wish","","aec5bab00690529c0fbc.mp3","يا ريت#Phrase_3",[]]})}
 </script>
 <script>
 'use strict';
@@ -1620,6 +1628,7 @@ function setWatchMenus(collapsed){
  fold.innerHTML=icon('down',18)+'<span>'+label+'</span>';
 }
 function closeStudy(){
+ cancelWatchSave();
  wordRequest++;watchSource=null;
  $('header').hidden=false;
  if(media&&ready&&displayed>=0)positions.set(activeEpisode().video,displayed);
@@ -1692,6 +1701,7 @@ function showWatch(){
 let wordRequest=0,watchSource=null;
 const occurrence=new Map();
 function clearWord(){
+ cancelWatchSave();
  wordRequest++;watchSource=null;
  for(const id of ['#wordUnder','#moreGloss']){
   const out=$(id);if(out){out.hidden=true;out.innerHTML=''}
@@ -1734,10 +1744,10 @@ function syncBar(){
  b.innerHTML=icon(playing?'pause':'play',22);
  b.setAttribute('aria-label',playing?'Pause':'Play');b.title=playing?'Pause':'Play';
  const hasCues=displayed>=0;
- b.disabled=!ready;$('#speed').disabled=!ready;
- $('.watchFilm [data-act="prev"]').disabled=displayed<=0;
- $('.watchFilm [data-act="next"]').disabled=!hasCues||displayed>=captionList().length-1;
- $('.watchFilm [data-act="replay"]').disabled=!ready||!hasCues;
+ b.disabled=!ready||!!watchSaving;$('#speed').disabled=!ready||!!watchSaving;
+ $('.watchFilm [data-act="prev"]').disabled=!!watchSaving||displayed<=0;
+ $('.watchFilm [data-act="next"]').disabled=!!watchSaving||!hasCues||displayed>=captionList().length-1;
+ $('.watchFilm [data-act="replay"]').disabled=!ready||!hasCues||!!watchSaving;
  $$('.watchLive .playopts input').forEach(el=>el.disabled=!hasCues||!ready);
 }
 function now(){return ready?Math.round((media.getCurrentTime()||0)*1000):0}
@@ -1761,12 +1771,14 @@ function resumeWatch(){
  media.playVideo();
 }
 function watchAction(a){
+ if(watchSaving)return;
  if(a==='toggle')return playing?pauseWatch():resumeWatch();
  if(displayed<0)return;
  if(a==='replay')return jumpWatch(displayed);
  if(a==='prev'||a==='next')jumpWatch(displayed+(a==='prev'?-1:1));
 }
 function watchShortcut(e){
+ if(e.altKey||e.ctrlKey||e.metaKey)return;
  const action={KeyA:'prev',KeyS:'replay',KeyD:'next',Space:'toggle',KeyQ:'auto'}[e.code]||
   {a:'prev',s:'replay',d:'next',' ':'toggle',q:'auto'}[e.key.toLowerCase()];
  if(!action)return;
@@ -1777,7 +1789,7 @@ function watchShortcut(e){
 // Keep the first line ready for study during the intro and the previous one
 // readable in silences. A seek must never trigger a loop on the old line.
 function syncClock(){
- if(!ready||held||!captionList().length)return;
+ if(watchSaving||!ready||held||!captionList().length)return;
  const t=now(),list=captionList(),old=list[displayed];
  if(seeking){
   if((t<seeking.at||t>=seeking.before)&&performance.now()<seeking.until)return;
@@ -1969,6 +1981,7 @@ function renderWatchGloss(active,entry,focus){
  more.innerHTML=below.join('');
  more.hidden=!below.length;
  watchSource={entry,title:ar(heads[i][0])};
+ return senses[0]?.[0];
 }
 async function inspectLive(v){
  const [line,idx]=v.split(':').map(Number),hit=listOfHits.get(line)?.[idx];
@@ -1976,6 +1989,8 @@ async function inspectLive(v){
  pauseWatch();clearWord();
  const request=wordRequest,slot=$('#wordUnder'),active=hit.matches[0],i=active.i;
  const focus=active.phrase?null:activeSeason().lookup?.senses?.[watchLineKey()]?.[heads[i][6]];
+ const summary=focus||heads[i][3].split(';')[0];
+ const canSave=/^https?:$/.test(location.protocol);
  const parts=active.parts?.includes('ـ + ')?'<bdi dir="rtl" lang="ar">'+esc(active.parts)+'</bdi>':'';
  const key=line+':'+idx;
  $('.token[data-v="'+key+'"]')?.classList.add('highlight');
@@ -1984,12 +1999,180 @@ async function inspectLive(v){
   '<div class="underMeta"><span class="trans phon">'+esc(roman(heads[i][1]))+'</span><span class="underPos">'+esc(heads[i][2].toLowerCase())+'</span></div></div>'+
   '<div id="underForms"></div></div>'+
   (parts?'<div class="underParts">'+parts+'</div>':'')+
-  '<div id="underGloss" role="status" aria-label="Meanings and examples">'+esc(focus||brief(i))+'</div>'+
+  (canSave?watchSaveControls():'')+
+  '<div id="underGloss" role="status" aria-label="Meanings and examples">'+esc(summary||brief(i))+'</div>'+
   '<div id="underConjugation"></div>';
  const entry=await loadEntry(i).catch(()=>null);
  if(request!==wordRequest||!slot.isConnected||slot.hidden)return;
- if(!entry){$('#underGloss').textContent=focus||brief(i);return}
- renderWatchGloss(active,entry,focus);
+ const fullMeaning=entry?renderWatchGloss(active,entry,focus):'';
+ if(!fullMeaning)$('#underGloss').textContent=summary||brief(i);
+ const meaning=fullMeaning||summary;
+ if(meaning&&canSave){
+  const [lemma,reading,pos,,,,entryId]=heads[i];
+  const [start,end,sentence,translation]=captionList()[displayed];
+  addWatchSave({word:hit.word,lemma,reading:roman(reading),pos,entryId,meaning,sentence,translation,
+   video:activeEpisode().video,episode:activeEpisode().number,cue:displayed+1,start,end});
+ }
+}
+
+const watchSaveChannel='openlevantine-watch-clip-v1';
+let watchSaving=null;
+
+function cancelWatchSave(){
+ watchSaving?.abort();
+}
+
+async function watchSaveRequest(action,fields={},timeout=8000){
+ const requestId=crypto.randomUUID();
+ return new Promise((resolve,reject)=>{
+  const timer=setTimeout(()=>{
+   window.removeEventListener('message',receive);
+   reject(new Error(action==='status'?'Install or enable OpenLevantine Clips, then reload this page.':'The extension did not respond. Try again.'));
+  },timeout);
+  function receive(event){
+   const reply=event.data;
+   if(event.source!==window||event.origin!==location.origin||reply?.channel!==watchSaveChannel||
+      reply.direction!=='extension'||reply.requestId!==requestId)return;
+   window.removeEventListener('message',receive);
+   clearTimeout(timer);
+   if(reply.ok)resolve(reply);
+   else reject(new Error(reply.error||'The extension could not save this clip.'));
+  }
+  window.addEventListener('message',receive);
+  window.postMessage({channel:watchSaveChannel,direction:'watch',requestId,action,...fields},location.origin);
+ });
+}
+
+async function waitForWatchPlayer(test,signal,timeout,error){
+ const deadline=performance.now()+timeout;
+ while(true){
+  signal.throwIfAborted();
+  if(test())return;
+  if(performance.now()>=deadline)throw new Error(error);
+  await new Promise(resolve=>setTimeout(resolve,25));
+ }
+}
+
+function watchSaveControls(){
+ return '<div class="watchSave" id="watchSave" hidden>'+
+  '<button type="button" id="watchSaveButton">Save word + audio</button>'+
+  '<select aria-label="Save to wordbook" id="watchSaveBook" hidden></select>'+
+  '<form id="watchNewBook" hidden><input aria-label="Wordbook name" placeholder="Wordbook name" required maxlength="60" dir="auto">'+
+  '<button type="submit">Create &amp; save</button><button type="button" id="watchCancelBook">Cancel</button></form>'+
+  '<p role="status" id="watchSaveStatus"></p></div>';
+}
+
+function addWatchSave(card){
+ const controls=$('#watchSave'),button=$('#watchSaveButton'),status=$('#watchSaveStatus'),choice=$('#watchSaveBook');
+ const form=$('#watchNewBook'),input=form.querySelector('input'),create=form.querySelector('[type="submit"]');
+ let books=[],selected;
+ const showBooks=()=>{
+  choice.replaceChildren(...books.map(book=>new Option(book.name,book.id)),new Option('New wordbook…',''));
+  choice.value=selected;
+  choice.hidden=false;
+ };
+ const editName=show=>{
+  form.hidden=!show;
+  button.disabled=show;
+  if(show)input.focus();
+  else choice.value=selected;
+ };
+ const save=async()=>{
+  choice.disabled=true;
+  try{await saveWatchClip(card,button,status,selected)}finally{choice.disabled=false}
+ };
+ controls.hidden=false;
+ button.onclick=save;
+ choice.onchange=()=>{
+  if(choice.value)selected=choice.value;
+  editName(!choice.value);
+ };
+ $('#watchCancelBook').onclick=()=>{editName(false);choice.focus()};
+ form.onsubmit=async event=>{
+  event.preventDefault();
+  create.disabled=true;
+  choice.disabled=true;
+  try{
+   const {book}=await watchSaveRequest('createBook',{name:input.value});
+   if(!controls.isConnected||form.hidden)return;
+   books.push(book);
+   selected=book.id;
+   input.value='';
+   showBooks();
+   editName(false);
+   await save();
+  }catch(error){status.textContent=error.message}
+  finally{create.disabled=false;choice.disabled=false}
+ };
+ watchSaveRequest('status',{},1500).then(reply=>{
+  if(!controls.isConnected||!reply.books?.length)return;
+  books=reply.books;
+  selected=reply.currentBook;
+  showBooks();
+ }).catch(()=>{});
+}
+
+async function saveWatchClip(card,button,status,bookId){
+ if(watchSaving)return;
+ const clipId=crypto.randomUUID(),controller=new AbortController(),player=media;
+ const rate=playSpeed,first=card.start/1000,last=card.end/1000;
+ watchSaving=controller;
+ button.disabled=true;
+ let started=false,finished=false,positioned=false;
+ try{
+  status.textContent='Connecting to the extension…';
+  const connection=await watchSaveRequest('status',{},1500);
+  controller.signal.throwIfAborted();
+  if(connection.books){
+   const {book,saved}=await watchSaveRequest('prepare',{card,bookId});
+   controller.signal.throwIfAborted();
+   bookId=book.id;
+   if(saved){status.textContent=`Saved to ${book.name}.`;return}
+  }
+  if(!ready||!player){status.textContent='Wait for the video to load.';return}
+  if(player.isMuted()||player.getVolume()===0){status.textContent='Turn on the video sound first.';return}
+  stopSound();
+  pauseWatch();
+  player.setPlaybackRate(1);
+  positioned=true;
+  player.seekTo(first,true);
+  await waitForWatchPlayer(()=>Math.abs(player.getCurrentTime()-first)<=.10,controller.signal,3000,
+   'Replay this caption once, then try saving again.');
+  started=true;
+  await watchSaveRequest('start',{clipId,card,bookId});
+  controller.signal.throwIfAborted();
+  const duration=card.end-card.start;
+  status.textContent='Recording this sentence…';
+  const playStarted=performance.now();
+  player.playVideo();
+  await waitForWatchPlayer(()=>{
+   const time=player.getCurrentTime();
+   if(time>last+.45||time>=last-.025&&performance.now()-playStarted<duration-200){
+    throw new Error('Playback skipped part of this sentence. Try again.');
+   }
+   return time>=last-.025;
+  },controller.signal,duration+6500,
+   'The video stopped before the end of the sentence. Try again.');
+  pauseWatch();
+  status.textContent='Saving to your local collection…';
+  const {book}=await watchSaveRequest('finish',{clipId});
+  finished=true;
+  status.textContent=book?`Saved to ${book.name}.`:'Saved with audio in OpenLevantine Clips.';
+ }catch(error){
+  if(!controller.signal.aborted)status.textContent=error.message;
+ }finally{
+  if(started&&!finished)watchSaveRequest('cancel',{clipId}).catch(()=>{});
+  if(media===player&&positioned){
+   pauseWatch();
+   player.setPlaybackRate(rate);
+   if(!controller.signal.aborted)player.seekTo(first,true);
+   previousMs=null;
+   seeking=null;
+  }
+  watchSaving=null;
+  button.disabled=false;
+  if(media&&$('#speed'))syncBar();
+ }
 }
 
 /* /OL-watch */
@@ -2019,7 +2202,7 @@ function studyClick(a,v,b){
 }
 // The initial word cards use a small subset of the original rows, with stable IDs.
 // No network request is necessary to display the home page or start typing.
-const assetsOL={"heads":"assets/heads-482e32115c4d.bin","forms":"assets/forms-6a06c6d603c3.bin","watch":"assets/season-3d20473951e1.json"};
+const assetsOL={"heads":"assets/heads-e609bd57f676.bin","forms":"assets/forms-36dbe91c0bec.bin","watch":"assets/season-c525072102e9.json"};
 let lexReady=false,lexFailed=false,lexRequest=null,watchRequest=null;
 let lastSubmit=null, composingOL=false;
 // Browser timer throttling can hold background tabs for seconds per slice.
