@@ -524,16 +524,18 @@ header:has(#quick:not(:empty)) nav{gap:19px}
 #entry .root{color:var(--blue)}
 #entry .entryPhoto{margin-bottom:0}
 .headForms{margin:5px 0 16px}
-.headForms dl,.headForms dd{margin:0}
-.headForms dl{margin-top:3px;display:grid;gap:1px}
-.headForms dl>div{display:grid;grid-template-columns:minmax(100px,8.5rem) minmax(0,1fr);gap:10px;align-items:center}
-.headForms dt{font-size:.92rem;color:var(--muted)}
-.headForms dd{display:flex;align-items:center;gap:0 15px;flex-wrap:wrap}
-.headForms dd .ar{font-size:calc(1.44rem * var(--arabic-scale));line-height:1.65}
-.headForms dd .trans{font:italic 1.12rem/1.4 var(--serif)}
-.sideentry .headForms dl>div{grid-template-columns:34% 1fr}
-.sideentry .headForms dd{gap:0 9px}
-.sideentry .headForms dt{font-size:.85rem}
+/* All parts of speech: semantic groups wrap across the available width. */
+.wordFormsGrid,.wordFormsGrid dd{margin:0}
+.wordFormsGrid{display:flex;flex-wrap:wrap;align-items:flex-start;gap:10px 22px;margin-top:4px}
+.wordFormsGrid .wordFormGroup{display:flex;flex-wrap:wrap;align-items:flex-start;gap:1px 16px;min-width:0;max-width:100%}
+.wordFormsGrid dt{flex:0 0 100%;font-size:.86rem;font-weight:550;line-height:1.45;color:var(--muted)}
+.wordFormsGrid dd{display:flex;flex-direction:column;min-width:0;max-width:100%;gap:0}
+.wordFormsGrid .wordFormValue{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 8px;min-width:0}
+.wordFormsGrid .ar{font-size:calc(1.44rem * var(--arabic-scale));line-height:1.6}
+.wordFormsGrid .trans{font:italic 1.12rem/1.4 var(--serif);overflow-wrap:anywhere}
+.wordFormsGrid .wordFormNote{color:var(--muted);font-size:.73rem;line-height:1.35;overflow-wrap:anywhere}
+.sideentry .wordFormsGrid{gap:8px 14px}
+.sideentry .wordFormsGrid .wordFormGroup{gap:1px 10px}
 #entry-meanings,#entry .examplesSection{border-top:1px solid var(--line);margin:0;padding-top:16px}
 #entry .examplesSection{padding-bottom:12px}
 #entry .senses{margin:8px 0 18px}
@@ -568,9 +570,6 @@ header:has(#quick:not(:empty)) nav{gap:19px}
  #entry .phon{font-size:1.35rem}
  #entry .entryPhoto{margin-top:6px;margin-bottom:12px}
  #entry .meta{margin:4px 0 10px}
- .headForms dl>div{grid-template-columns:32% minmax(0,1fr)}
- .headForms dd{gap:0 10px}
- .headForms dt{font-size:.86rem}
 }
 /* OL-styles */
 /* Watch uses the same column for the current sentence and its definition. */
@@ -662,7 +661,7 @@ header:has(#quick:not(:empty)) nav{gap:19px}
 #cueMessage{font-size:.93rem;color:var(--muted);line-height:1.55;margin-top:14px}
 #cueMessage:empty,.watchRead:has(#wordUnder:not([hidden])) #cueMessage{display:none}
 #wordUnder{border-top:1px solid var(--line);padding-top:14px;margin-top:18px;overflow-wrap:anywhere}
-.underTitle{display:flex;align-items:flex-start;gap:clamp(6px,1vw,13px)}
+.underTitle{display:flex;flex-direction:column;align-items:stretch;gap:9px}
 .underLemma{min-width:0;flex:1 1 0}
 .underTitle .heroWord{gap:0 10px;flex-wrap:nowrap;align-items:center}
 .underTitle .heroWord .ar{font-size:calc(2.28rem * var(--arabic-scale));line-height:1.39;color:var(--dark)}
@@ -673,16 +672,14 @@ header:has(#quick:not(:empty)) nav{gap:19px}
 .underTitle .say.sounding{color:white;background:var(--blue)}
 .underPos,.underParts{color:var(--muted);font-size:.88rem;line-height:1.4}
 .underParts{font:1.17rem/1.6 var(--arabic)}
-#underForms{flex:0 0 52%;min-width:0;margin-top:2px}
+#underForms{min-width:0;margin-top:2px}
 #underForms:empty{display:none}
-.watchForms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));row-gap:.55rem;margin:0}
-.watchForms>div{min-width:0;padding-left:clamp(9px,1.25vw,18px);border-left:1px solid var(--line)}
-.watchForms>div:only-child{grid-column:span 2}
-.watchForms dt{font-size:.79rem;font-weight:550;color:var(--muted);line-height:1.45}
-.watchForms dd{margin:0}
-.watchForms .ar{display:block;width:fit-content;font:calc(1.53rem * var(--arabic-scale))/1.4 var(--arabic);color:var(--dark)}
-.watchForms .trans{font:italic 1.02rem/1.34 var(--serif);color:var(--sea)}
-.watchForms .trans{display:block}
+/* Shared horizontal word-form cards, sized for the narrower Watch panel. */
+.watchForms{gap:8px 12px}
+.watchForms .wordFormGroup{gap:1px 10px}
+.watchForms dt{font-size:.79rem}
+.watchForms .ar{font-size:calc(1.35rem * var(--arabic-scale))}
+.watchForms .trans{font-size:1.02rem}
 #underGloss{margin:14px 0 10px}
 #moreGloss{min-width:0;overflow-wrap:anywhere;border-top:1px solid var(--line);margin-top:14px;padding-top:15px}
 .watchMeaning{display:flex;align-items:baseline;gap:8px;font:1.28rem/1.4 var(--serif)}
@@ -708,7 +705,6 @@ header:has(#quick:not(:empty)) nav{gap:19px}
  .underTitle{gap:6px}
  .underTitle .heroWord{gap:6px}
  .underTitle .heroWord .ar{font-size:calc(2.02rem * var(--arabic-scale))}
- .watchForms>div{padding-left:8px}
  .watchForms dt{font-size:.73rem}
  .watchForms .trans{font-size:.96rem}
  .watchForms .ar{font-size:calc(1.35rem * var(--arabic-scale))}
@@ -719,12 +715,10 @@ header:has(#quick:not(:empty)) nav{gap:19px}
 @media(max-width:460px){
  #watchSummary svg{display:none}
  .watchForms dt{font-size:clamp(.625rem,2.88vw,.74rem)}
- .watchForms>div{padding-left:6px}
  .underTitle .heroWord .ar{font-size:calc(1.88rem * var(--arabic-scale))}
  .underTitle .say{min-width:27px;width:27px;height:27px;min-height:27px}
  .underTitle .say svg{width:17px}
  .underTitle .phon{font-size:1.04rem}
- #underForms{flex-basis:53%}
 }
 .creditsBody p{margin-top:9px;color:var(--ink);line-height:1.55;font-size:.945rem}
 .creditsBody h3{margin:18px 0 0;font-size:1.05rem;color:var(--dark)}
@@ -1353,7 +1347,7 @@ async function showEntry(i,el,parts='',q=''){
   const d=await loadEntry(i);if(el.dataset.job!==token)return;
   const [defs,forms,snd,extra,,,tables,inf,,genders]=d;
   const phrases=defs.filter(s=>s[1]),senses=defs.filter(s=>!s[1]);
-  const shapes=entryDisplayForms(head,pron,forms);
+  const formGroups=wordFormGroups(head,pron,pos,d);
   const participles=pos==='Verb'?activeParticipleTable(forms):'';
   let detail=parts&&parts!=='Indexed form'?parts:'';
   if(q&&norm(q)!==norm(head)){
@@ -1386,8 +1380,7 @@ async function showEntry(i,el,parts='',q=''){
    '</div>'+
    (snd.length>1?'<div class="accents">'+snd.map(([f],k)=>'<button data-act="clip" data-v="'+esc(f)+'" aria-label="Play recording '+(k+1)+'">'+icon('speaker',16)+esc('Recording '+(k+1))+'</button>').join('')+'</div>':'')+
    (detail?'<div class="morph"><span>'+(/\+/.test(detail)?'Possible breakdown':'Match')+'</span> <bdi dir="auto">'+esc(detail)+'</bdi></div>':''));
-  if(shapes.length)add('forms','Word forms','<section class="headForms"><'+section+'>Word forms</'+section+'><dl>'+
-   shapes.map(([a,t,role,,derived,gloss,target])=>'<div><dt>'+esc(role)+(derived?' · inferred':'')+'</dt><dd>'+wordFormLink(a,target)+(t?'<span class="trans">'+esc(roman(t))+'</span>':'')+(gloss?' <span>'+esc(gloss)+'</span>':'')+'</dd></div>').join('')+'</dl></section>');
+  if(formGroups.length)add('forms','Word forms','<section class="headForms"><'+section+'>Word forms</'+section+'>'+renderWordFormGroups(formGroups)+'</section>');
   if(d[12]?.[3]==='attested-sense')add('alternative','Alternative form','<p class="spellings">'+alternativeLabel(d[12])+' · Wiktionary</p>');
   if(senses.length){
    const label=!mainSense&&senses.some(s=>s[2].length)?'Meanings & examples':'Meanings';
@@ -1835,36 +1828,60 @@ function senseLabel(meaning,constructBase,alternative){
   (meaning.toLowerCase().startsWith('construct state of ')?'':' · '+esc(meaning));
 }
 
-function watchWordForms(i,entry){
- const [head,pron,pos]=heads[i],groups=new Map();
- const citationRoles=pos==='Verb'?['imperative','imperfective']:[];
- for(const role of citationRoles)groups.set(role,new Set());
- function addForm(role,word,tr,inferred=false,gloss='',target){
-  if(!word)return;
-  const key=(role||'form')+(inferred?' · inferred':'');
-  if(!groups.has(key))groups.set(key,new Set());
-  groups.get(key).add('<dd>'+wordFormLink(word,target)+(tr?'<span class="trans">'+esc(roman(tr))+'</span>':'')+
-   (gloss?' <span>'+esc(gloss)+'</span>':'')+'</dd>');
- }
- for(const [word,tr,role,,inferred,gloss,target] of entryDisplayForms(head,pron,entry[1]))addForm(role,word,tr,inferred,gloss,target);
- for(const role of citationRoles){
-  if(groups.get(role).size)continue;
-  // Some entries supply these only in the recorded conjugation table.
-  // Use the 2ms command or 3ms bare imperfective, never the b-present or inferred rows.
-  for(const [kind,rows] of entry[6]){
-   if(kind!=='conjugations')continue;
-   const cmd=role==='imperative',col=cmd?3:4;
-   const row=rows.find(r=>r[0]?.[0]===(cmd?'imperative':'subjunctive')&&r[1]?.[0]==='m');
-   const header=rows.findIndex(r=>r[1]?.[0]==='singular');
-   if(header<0||rows[header+1]?.[col-1]?.[0]!==(cmd?'2nd person':'3rd person'))continue;
-   const form=row?.[col]?.[0]?.match(/^([\p{Script=Arabic}\p{M}]+) \(([^)]+)\)$/u);
-   if(form)addForm(role,form[1],form[2]);
-  }
- }
- const rows=[...groups].filter(([,forms])=>forms.size).map(([role,forms])=>
-  '<div><dt>'+esc(role[0].toUpperCase()+role.slice(1))+'</dt>'+[...forms].join('')+'</div>');
- return rows.length?'<dl class="watchForms" aria-label="Word forms">'+rows.join('')+'</dl>':'';
+// One presentation policy for Dictionary, Read and Watch. Source forms are unchanged.
+function wordFormRole(role){
+ const r=(role||'form').toLowerCase();
+ if(['alternative spelling','alternate spelling','spelling variant'].includes(r))return 'alternative spelling';
+ if(r.startsWith('imperative · '))return 'imperative';
+ return role||'form';
 }
+function wordFormGroups(head,pron,pos,entry){
+ const groups=new Map();
+ function add(form){
+  const role=wordFormRole(form[2]);
+  if(!form[0])return;
+  if(!groups.has(role))groups.set(role,[]);
+  const items=groups.get(role);
+  const variant=role==='imperative'&&form[2].includes(' · ')?form[2].split(' · ')[1]:'';
+  if(!items.some(f=>f[0]===form[0]&&f[1]===form[1]&&f[4]===form[4]&&f[5]===form[5]&&f[6]===form[6]&&
+   (role!=='imperative'||(f[2].split(' · ')[1]||'')===variant)))items.push(form);
+ }
+ for(const form of entryDisplayForms(head,pron,entry[1]))add(form);
+ if(pos==='Verb'){
+  for(const role of ['imperative','imperfective']){
+   if(groups.has(role))continue;
+   // Use recorded 2ms imperative / 3ms bare imperfective only; never manufacture a form.
+   for(const [kind,rows] of entry[6]){
+    if(kind!=='conjugations')continue;
+    const cmd=role==='imperative',col=cmd?3:4;
+    const row=rows.find(r=>r[0]?.[0]===(cmd?'imperative':'subjunctive')&&r[1]?.[0]==='m');
+    const header=rows.findIndex(r=>r[1]?.[0]==='singular');
+    if(header<0||rows[header+1]?.[col-1]?.[0]!==(cmd?'2nd person':'3rd person'))continue;
+    const form=row?.[col]?.[0]?.match(/^([\p{Script=Arabic}\p{M}]+) \(([^)]+)\)$/u);
+    if(form)add([form[1],form[2],role,'',false]);
+   }
+  }
+  if(groups.has('imperfective'))groups.delete('present');
+ }
+ const priority=['alternative spelling','imperative','imperfective','present','active participle'];
+ const rank=role=>priority.includes(role)?priority.indexOf(role):priority.length;
+ return [...groups].sort(([a],[b])=>rank(a)-rank(b));
+}
+function renderWordFormGroups(groups,context='entryForms'){
+ if(!groups.length)return '';
+ return '<dl class="wordFormsGrid '+context+'" aria-label="Word forms">'+groups.map(([role,items])=>
+  '<div class="wordFormGroup"><dt>'+esc(role[0].toUpperCase()+role.slice(1))+'</dt>'+
+  items.map(([word,tr,originalRole,,inferred,gloss,target])=>{
+   const variant=role==='imperative'&&originalRole.includes(' · ')?originalRole.split(' · ')[1]:'';
+   return '<dd><span class="wordFormValue">'+wordFormLink(word,target)+(tr?'<span class="trans">'+esc(roman(tr))+'</span>':'')+'</span>'+
+    (variant||inferred||gloss?'<span class="wordFormNote">'+[variant,inferred?'inferred':'',gloss].filter(Boolean).map(esc).join(' · ')+'</span>':'')+'</dd>';
+  }).join('')+'</div>').join('')+'</dl>';
+}
+function watchWordForms(i,entry){
+ const [head,pron,pos]=heads[i];
+ return renderWordFormGroups(wordFormGroups(head,pron,pos,entry),'watchForms');
+}
+
 // Use the same sense and example records as Dictionary. Only Watch changes their order.
 function watchSenses(active,entry,preferred){
  const senses=entry[0].filter(([,form])=>!form);
