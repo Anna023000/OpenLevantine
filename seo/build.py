@@ -23,6 +23,17 @@ SITE_DESC = ('A free Levantine Arabic dictionary focused on Palestinian Arabic, 
              'pronunciation, word forms and example sentences.')
 FAVICON_FILENAME = 'favicon.png'
 FAVICON_LINK = f'<link rel="icon" type="image/png" sizes="96x96" href="/{FAVICON_FILENAME}">'
+WEB_ANALYTICS = (
+    '<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" '
+    'data-cf-beacon=\'{"token":"3465a4f98d2042388951c1a551d1b1fa"}\'></script>'
+)
+
+
+def with_web_analytics(html):
+    body, closing_tag, tail = html.rpartition('</body>')
+    if not closing_tag:
+        raise ValueError('Cannot add Web Analytics without a closing body tag.')
+    return body + WEB_ANALYTICS + '\n' + closing_tag + tail
 
 
 def plain(word):
@@ -431,7 +442,7 @@ def write_blog(site, origin, post):
     listing = (f'<h1>OpenLevantine Blog</h1><article class="blog-listing"><h2>{article_link}</h2>'
                f'<p>{escape(post["summary"])}</p></article>')
     index = page(origin, '/blog/', 'Blog', 'Reviews and articles about learning spoken Levantine Arabic.', listing)
-    (directory / 'index.html').write_text(index, encoding='utf-8')
+    (directory / 'index.html').write_text(with_web_analytics(index), encoding='utf-8')
 
     # Reuse the app shell, including its logo, navigation, and settings dialogs.
     html = (site / 'index.html').read_text(encoding='utf-8')
@@ -476,7 +487,7 @@ def write_blog(site, origin, post):
     html = html.replace('renderPage();\nloadLexicon();', '', 1)
     article_dir = site / article_path.strip('/')
     article_dir.mkdir()
-    (article_dir / 'index.html').write_text(html, encoding='utf-8')
+    (article_dir / 'index.html').write_text(with_web_analytics(html), encoding='utf-8')
     (directory / 'style.css').write_bytes((HERE / 'blog.css').read_bytes())
     media = directory / 'media'
     media.mkdir()
@@ -537,13 +548,15 @@ def build(site):
         if entries is not None:
             html = interactive_word_page(html, url, entries, app)
         with out.open('x', encoding='utf-8') as handle:
-            handle.write(html)
+            handle.write(with_web_analytics(html))
         urls.append(url)
     redirects = redirect_browse_pages(site, groups)
     copyfile(HERE / FAVICON_FILENAME, site / FAVICON_FILENAME)
     update_home(site, origin)
     app = word_app(site)
     urls.extend(('/blog/', write_blog(site, origin, post)))
+    home = site / 'index.html'
+    home.write_text(with_web_analytics(home.read_text(encoding='utf-8')), encoding='utf-8')
     for key, entries in sorted(groups.items()):
         write(word_url(key), *render_word(plain(entries[0][0][0]), entries, sounds, roots), entries=entries)
     if len(urls) > 50_000:
