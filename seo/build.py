@@ -19,8 +19,7 @@ ALPHABET = 'ابتثجحخدذرزسشصضطظعغفقكلمنهوي'
 INITIALS = {'ء': 'ا', 'ؤ': 'و', 'ئ': 'ي', 'ة': 'ت', 'ى': 'ي', 'ی': 'ي', 'چ': 'ج'}
 LICENSE = 'https://creativecommons.org/licenses/by-sa/4.0/'
 SITE_TITLE = 'OpenLevantine – Free Levantine Arabic Dictionary'
-SITE_DESC = ('A free Levantine Arabic dictionary focused on Palestinian Arabic, with English meanings, '
-             'pronunciation, word forms and example sentences.')
+SITE_DESC = 'Free Palestinian Arabic dictionary with over 18,000 entries from open-source dictionaries. Selected YouTube videos, sentence-by-sentence playback and one-click word lookup.'
 FAVICON_FILENAME = 'favicon.png'
 FAVICON_LINK = f'<link rel="icon" type="image/png" sizes="96x96" href="/{FAVICON_FILENAME}">'
 WEB_ANALYTICS = (

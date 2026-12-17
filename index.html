@@ -9,7 +9,7 @@
 <link rel="preload" href="assets/heads-9fca3bd4af11.bin" as="fetch" crossorigin>
 <link rel="preload" href="assets/forms-f7d5b5b8b351.bin" as="fetch" crossorigin>
 <title>OpenLevantine · Levantine Arabic Dictionary</title>
-<meta name="description" content="Look up spoken Levantine Arabic, explore examples and word families, and study with interactive texts and subtitles.">
+<meta name="description" content="Free Palestinian Arabic dictionary with over 18,000 entries from open-source dictionaries. Selected YouTube videos, sentence-by-sentence playback and one-click word lookup.">
 <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MCA0OCIgZmlsbD0ibm9uZSI+CjxjaXJjbGUgY3g9IjI1IiBjeT0iMTYiIHI9IjkiIGZpbGw9IiNlZmFiM2MiLz48cGF0aCBzdHJva2U9IiNmNWE1MmMiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLXdpZHRoPSIyLjUiIGQ9Ik0yNSAxdjJNMTEgNWwyIDJtLTkgNyAzIDFNMzkgNWwtMiAybTkgNy0zIDEiLz4KPHBhdGggZmlsbD0iIzgyMjEyZSIgZD0iTTQgMThjOSAwIDE3IDQgMjEgMTAgNC02IDEyLTEwIDIxLTEwdjE0Yy05IDAtMTYgMy0yMSA4LTYtNi0xNC04LTIxLTh6Ii8+PHBhdGggZD0iTTIgMzdjOCAwIDE2IDMgMjMgOCA3LTUgMTUtOCAyMy04IiBzdHJva2U9IiNiYjUzNTEiIHN0cm9rZS13aWR0aD0iMy4zIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48cGF0aCBkPSJNMjUgMjl2MTAiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIyIi8+PC9zdmc+Cg==">
 <style>:root{
  --ink:#191e25;--muted:#606872;--blue:#1e438a;--sea:#445b7f;--line:#e4e7eb;
@@ -213,6 +213,32 @@ th{background:#f6f8fb;font-size:.9rem;font-weight:570}td .ar{font-size:1.23rem}
 .hideEng .eng{display:none}
 .navigator{justify-content:center;border-top:1px solid var(--line);padding-top:16px}
 .reader .line{cursor:pointer}
+.learning.readDemo{padding:12px 0 16px}
+.readDemo .readWorkspace{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:stretch;height:calc(100dvh - 166px);min-height:240px}
+.readDemo .readWorkspace>section,.readDemo .readWorkspace>.readResult{min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable;padding-inline-end:10px}
+.readDemo .readPanelHead{position:sticky;top:0;background:white;z-index:2}
+.readDemo .readEditor,.readDemo .readResult{min-width:0}
+.readDemo .readPanelHead{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:38px;margin-bottom:9px}
+.readDemo #textInput{display:block;box-sizing:border-box;width:100%;min-height:430px;resize:vertical;border:1px solid var(--line);border-radius:8px;background:white;color:var(--ink);font-family:var(--arabic),monospace;font-size:calc(1.3rem * var(--arabic-scale));line-height:1.9;padding:16px;overflow:auto}
+.readDemo #textInput:focus{outline:1px solid var(--blue);outline-offset:0}
+.readDemo .readText{border:1px solid var(--line);border-radius:8px;padding:16px;min-height:150px;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}
+.readDemo .readArabic{font:calc(1.55rem * var(--arabic-scale))/1.95 var(--arabic);white-space:pre-wrap;unicode-bidi:plaintext}
+.readDemo .readEnglish{font-size:1rem;line-height:1.7;white-space:pre-wrap}
+.readDemo .readBlank{height:1rem}
+.readDemo .readText .token{cursor:pointer;user-select:text;-webkit-user-select:text;display:inline}
+.readDemo #readEditError{margin-top:8px}
+.readDemo .readInstructions{font-size:.93rem;line-height:1.55;color:var(--muted);margin:0 0 12px}
+.readDemo .readSource{font-size:.85rem;color:var(--muted);line-height:1.55;margin:16px 0 0}
+.readDemo .readSource a{text-decoration:underline;text-underline-offset:.18em}
+.readDemo .vocab{display:block;position:static;max-height:none;overflow:visible;padding:10px 0 0 22px;border:0;border-left:1px solid var(--line);box-shadow:none;border-radius:0;background:transparent}
+.readDemo .vocab>.between{position:static;background:transparent;padding:0;margin-bottom:12px;min-height:30px}
+@media(max-width:700px){
+ .readDemo .readWorkspace{grid-template-columns:minmax(0,1fr);gap:22px;height:auto;min-height:0}
+ .readDemo .readWorkspace>section,.readDemo .readWorkspace>.readResult{overflow:visible;padding-inline-end:0;scrollbar-gutter:auto}
+ .readDemo .readPanelHead{position:static}
+ .readDemo #textInput{min-height:220px}
+ .readDemo .vocab{padding:14px 0 0;border-left:0;border-top:1px solid var(--line);position:static;inset:auto}
+}
 .vocab{position:sticky;top:16px;max-height:calc(100dvh - 32px);overflow-y:auto;overscroll-behavior:contain;padding:0 4px 0 25px;border-left:1px solid var(--line)}
 .vocab h3{font-weight:600}
 .vocab.shown #vwords,.vocab:not(.shown) #vdetail,.vocab:not(.shown) .dismiss{display:none}
@@ -527,15 +553,17 @@ header:has(#quick:not(:empty)) nav{gap:19px}
 /* All parts of speech: semantic groups wrap across the available width. */
 .wordFormsGrid,.wordFormsGrid dd{margin:0}
 .wordFormsGrid{display:flex;flex-wrap:wrap;align-items:flex-start;gap:10px 22px;margin-top:4px}
-.wordFormsGrid .wordFormGroup{display:flex;flex-wrap:wrap;align-items:flex-start;gap:1px 16px;min-width:0;max-width:100%}
-.wordFormsGrid dt{flex:0 0 100%;font-size:.86rem;font-weight:550;line-height:1.45;color:var(--muted)}
-.wordFormsGrid dd{display:flex;flex-direction:column;min-width:0;max-width:100%;gap:0}
+.wordFormsGrid .wordFormGroup{display:block;flex:1 1 7.5rem;min-width:0;max-width:16rem}
+.wordFormsGrid .wordFormGroup:has(dd+dd){flex-basis:100%;max-width:100%}
+.wordFormsGrid dt{display:block;font-size:.86rem;font-weight:550;line-height:1.45;color:var(--muted)}
+.wordFormsGrid dd{display:inline-flex;vertical-align:top;flex-direction:column;min-width:0;max-width:100%;gap:0}
+.wordFormsGrid dd+dd{margin-inline-start:12px}
 .wordFormsGrid .wordFormValue{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 8px;min-width:0}
 .wordFormsGrid .ar{font-size:calc(1.44rem * var(--arabic-scale));line-height:1.6}
 .wordFormsGrid .trans{font:italic 1.12rem/1.4 var(--serif);overflow-wrap:anywhere}
 .wordFormsGrid .wordFormNote{color:var(--muted);font-size:.73rem;line-height:1.35;overflow-wrap:anywhere}
 .sideentry .wordFormsGrid{gap:8px 14px}
-.sideentry .wordFormsGrid .wordFormGroup{gap:1px 10px}
+.sideentry .wordFormsGrid dd+dd{margin-inline-start:9px}
 #entry-meanings,#entry .examplesSection{border-top:1px solid var(--line);margin:0;padding-top:16px}
 #entry .examplesSection{padding-bottom:12px}
 #entry .senses{margin:8px 0 18px}
@@ -676,7 +704,7 @@ header:has(#quick:not(:empty)) nav{gap:19px}
 #underForms:empty{display:none}
 /* Shared horizontal word-form cards, sized for the narrower Watch panel. */
 .watchForms{gap:8px 12px}
-.watchForms .wordFormGroup{gap:1px 10px}
+.watchForms dd+dd{margin-inline-start:10px}
 .watchForms dt{font-size:.79rem}
 .watchForms .ar{font-size:calc(1.35rem * var(--arabic-scale))}
 .watchForms .trans{font-size:1.02rem}
@@ -794,6 +822,13 @@ const commonSpeech=/^(?:ب?[تين]حك(?:ي|و)|بحكي|حكي(?:ت|نا|تو)
 const prefixes=['وبال','فبال','وعال','ولل','فلل','وبهال','وال','فال','هال','بال','عال','كال','لل','ال','وب','وع','ول','و','ف','ب','ل','ع','ك'];
 const tails=['تيني','لكم','لهم','لنا','لها','لي','لو','ني','كم','نا','ها','هم','كن','هن','كو','كي','ك','ه','و','ي'];
 const qcache=new Map();
+// Maknuune TSV 31421: عهَالمَوَّال. CultureTalk attests على هذا الموال.
+function recordedPhraseAlias(text){
+ const k=norm(text).replace(/[!?؟،.]+$/u,'').trim();
+ if(/^(?:و|ف)?(?:على هذا الموال|على هالموال|ع هالموال|عهالموال)$/.test(k))
+  return {id:'mk-31419',phrase:'عهَالمَوَّال'};
+ return null;
+}
 function arabicSearch(text){
  const k=norm(text).replace(/[!?؟،.]+$/u,'').trim();if(!k)return [];
  if(qcache.has(text))return qcache.get(text);
@@ -858,6 +893,15 @@ function arabicSearch(text){
   }
  }
  const result=[...found.values()].sort((a,b)=>b.score-a.score||a.i-b.i);
+ const recorded=recordedPhraseAlias(text);
+ if(recorded){
+  const i=byId(recorded.id);
+  if(i!==undefined){
+   const oldIndex=result.findIndex(x=>x.i===i);
+   if(oldIndex>=0)result.splice(oldIndex,1);
+   result.unshift({i,score:150,parts:'Phrase',phrase:recorded.phrase});
+  }
+ }
  if(qcache.size>7500)qcache.clear();qcache.set(text,result);return result
 }
 function findWords(q,limit=100){
@@ -906,21 +950,8 @@ const wordsByTopic=[
 <script>
 'use strict';
 // Token references below select the sense appropriate to the sentence. A dash is plain text.
-const readings=[
-{title:'At the café',ar:'في القهوة',lines:[
- ['مرحبا، شو بدّك تشرب؟','marḥaba, šū biddak tišrab?','Hi, what would you like to drink?',[11291,17122,'بد#Preposition_2',15924]],
- ['بدّي فنجان قهوة، لو سمحت.','biddi finjān ʔahwe, law samaḥt.','I’d like a cup of coffee, please.',['بدي#Verb_4',24732,26910,'لو سمحت#Phrase_3','لو سمحت#Phrase_3']],
- ['مع سكّر؟','maʕ sukkar?','With sugar?',[30887,14501]],
- ['لا، من دون سكّر.','laʔ, min dūn sukkar.','No, without sugar.',[28664,'من دون#Preposition_2','من دون#Preposition_2',14501]],
- ['بدّك ميّ كمان؟','biddak mayy kamān?','Would you like water too?',['بد#Preposition_2',31436,28395]],
- ['آه، شكراً كتير!','ʔāh, šukran ktīr!','Yes, thanks a lot!',[665,16682,'كتير#Adverb_4']]
-]},
-{title:'A morning in Haifa',ar:'صباح في حيفا',lines:[
- ['أنا من حيفا.','ʔana min ḥēfa.','I’m from Haifa.',[568,31214,'حيفا#Proper_noun_2']],
- ['بيتي قريب من البحر.','bēti ʔarīb min il-baḥar.','My house is close to the sea.',[2684,25434,31214,812]],
- ['كلّ يوم بشرب قهوة جنب الشبّاك.','kull yōm bašrab ʔahwe janb iš-šubbāk.','Every day I drink coffee by the window.',['كل#Determiner_2',36281,15924,26910,'جنب#Preposition_3',15561]],
- ['اليوم أنا رايح عالبحر مع صاحبي.','il-yōm ʔana rāyiḥ ʕal-baḥar maʕ ṣāḥbi.','Today I’m going to the sea with my friend.',['اليوم#Adverb_5',568,12350,812,30887,17472]]
-]}];
+const featuredCoffee=["بدّي فنجان قهوة، لو سمحت.","biddi finjān ʔahwe, law samaḥt.","I’d like a cup of coffee, please.",["بدي#Verb_4",24732,26910,"لو سمحت#Phrase_3","لو سمحت#Phrase_3"]];
+const readingExample={"title":"A Palestinian Lunch","lines":[["الغدا أغلب الناس بتتغدى إلي هو طبيخ إلي هو رز ومرقة مثل المقلوبة مثل مرقة اللبن، الملوخية السبانخ، وعلى هذا الموال يعني.","","Anas: For lunch most people have tabeekh, like rice and stew, like makloubeh, yogurt broth, maloukhieh, sabanikh, and things like that."]],"source":"https://langmedia.s3.us-east-2.amazonaws.com/s3fs-public/documents/pl_meals_lunch.pdf"};
 const phraseKeys=[11291,'أهلا وسهلا#Interjection_3','لو سمحت#Phrase_3',16682,'عن جد#Interjection','على فكرة#Adverb_2','يا ريت#Phrase_3',36260,'مع السلامة#Interjection_3'];
 const phraseLesson={kind:'voices',title:'Everyday expressions',credit:'South Levantine Arabic · Individual recordings by Wiktionary contributors. Select a phrase for speaker credits.',lines:phraseKeys.map((id,k)=>{
  let [ar,tr]=heads[byId(id)];return [ar,roman(tr),['Hello!','Welcome!','Please, excuse me.','Thank you!','Really?','By the way…','I wish!','Let’s go!','Goodbye!'][k],ar.split(' ').map(()=>id)]
@@ -1013,7 +1044,7 @@ function setDisplay(){
 function info(key){
  if(key==='credits')return showLicenses();
  if(key==='help')dialog('Keyboard shortcuts','<p><kbd>/</kbd> Focus the dictionary search</p><p><kbd>↓</kbd> <kbd>↑</kbd> Move between matches</p><p><kbd>Esc</kbd> Close a menu or definition</p><h3>Watch</h3><p><kbd>A</kbd> Previous caption &nbsp; <kbd>S</kbd> Replay &nbsp; <kbd>D</kbd> Next caption</p><p><kbd>Space</kbd> Play or pause &nbsp; <kbd>Q</kbd> Auto-pause</p><p>Use these shortcuts with focus on the page, outside the video player and text fields.</p>');
- if(key==='about')dialog('About OpenLevantine','<p>A dictionary and listening companion for spoken Levantine Arabic, with a focus on Palestine and the southern Levant.</p><p><strong>Dictionary</strong> searches '+heads.length.toLocaleString('en-US')+' entries. Try an Arabic word, a Latin transliteration, an English meaning or a spaced root such as '+ar('ك ت ب')+'. Possible matches for attached forms may need context.</p><p><strong>Watch</strong> pairs selected YouTube episodes with Arabic captions and English translations. Select an underlined word to pause and look it up. <strong>Read</strong> turns pasted text into tappable words. YouTube connects to its servers when loaded.</p><p>Transliterations reflect different sources and regions. Parentheses can indicate alternative sounds. The speaker icon plays a recorded form.</p><button data-act="credits" class="textBtn">Sources &amp; licenses</button>');
+ if(key==='about')dialog('About OpenLevantine','<p>A free Palestinian Arabic dictionary built on Maknuune, an open-source lexicon.</p><p><strong>Dictionary</strong> searches '+heads.length.toLocaleString('en-US')+' entries. Try an Arabic word, a Latin transliteration, an English meaning or a spaced root such as '+ar('ك ت ب')+'. Possible matches for attached forms may need context.</p><p><strong>Watch</strong> selected YouTube videos with bilingual subtitles, sentence-by-sentence playback and instant word lookup. <strong>Read</strong> your own texts by pasting them and clicking words to look them up. YouTube connects to its servers when loaded.</p><p>Transliterations reflect different sources and regions. Parentheses can indicate alternative sounds. The speaker icon plays a recorded form.</p><button data-act="credits" class="textBtn">Sources &amp; licenses</button>');
  if(key==='settings')dialog('Display settings','<h3>Arabic text size</h3><div class="sizes">'+[['1','Default'],['1.18','Large'],['1.34','Larger']].map(([k,l])=>'<button data-act="size" class="outline '+(getPref('size','1')===k?'active':'')+'" data-v="'+k+'">'+l+'</button>').join('')+'</div>'+switches('roman','Transliteration',getPref('roman','1')==='1')+'<button class="textBtn" data-act="help">Keyboard shortcuts</button>');
 }
 
@@ -1092,7 +1123,7 @@ function searchMast(q){
  searchBar(q)+'</div></section>'
 }
 function feature(){
- const i=byId(26910),[a,tr,en,keys]=readings[0].lines[1];
+ const i=byId(26910),[a,tr,en,keys]=featuredCoffee;
  const link=idHref(i);
  return '<section class="feature"><a class="coffeePhoto" href="'+link+'" aria-label="Open the dictionary entry for coffee"><img fetchpriority="high" decoding="async" alt="Black coffee in a white cup decorated with Arabic calligraphy" src="'+cupPhoto+'"></a><div class="wordInfo">'+
  '<div class="kicker">Featured word</div>'+
@@ -1361,7 +1392,9 @@ async function showEntry(i,el,parts='',q=''){
   const attributes=[pos.toLowerCase(),...genders].filter(Boolean);
   const relation=full&&rt?wordFamily(i,rt):'';
   const variants=full?(lemmas.get(norm(head))||[]).filter(x=>x!==i):[];
-  const relevant=phrases.find(s=>norm(s[1])===norm(q));
+  const recorded=recordedPhraseAlias(q);
+  const phraseQuery=recorded?.id===heads[i][6]?recorded.phrase:q;
+  const relevant=phrases.find(s=>norm(s[1])===norm(phraseQuery));
   const entries=mainSense?senses[0][2]:[];
   const toc=[],blocks=[];
   function add(id,label,html){
@@ -1382,6 +1415,7 @@ async function showEntry(i,el,parts='',q=''){
    (detail?'<div class="morph"><span>'+(/\+/.test(detail)?'Possible breakdown':'Match')+'</span> <bdi dir="auto">'+esc(detail)+'</bdi></div>':''));
   if(formGroups.length)add('forms','Word forms','<section class="headForms"><'+section+'>Word forms</'+section+'>'+renderWordFormGroups(formGroups)+'</section>');
   if(d[12]?.[3]==='attested-sense')add('alternative','Alternative form','<p class="spellings">'+alternativeLabel(d[12])+' · Wiktionary</p>');
+  if(relevant)addPhrases();
   if(senses.length){
    const label=!mainSense&&senses.some(s=>s[2].length)?'Meanings & examples':'Meanings';
    add('meanings',label,(full?'<h2>'+esc(label)+'</h2>':'')+
@@ -1401,7 +1435,12 @@ async function showEntry(i,el,parts='',q=''){
    const prediction=!tables.length&&inf.length?'<p class="hint">Predicted from related verb patterns.</p>'+inf.map(infer).join(''):'';
    if(prediction||participles)add('conjugation','Conjugation',more(prediction?'Conjugation · inferred':'Conjugation',prediction+participles,full))
   }
-  if(phrases.length)add('phrases','Phrases',more('Phrases ('+phrases.length+')',phrases.map(([gloss,ph,ex])=>'<div class="phrase">'+ar(ph)+'<div class="trans">'+esc(roman(forms.find(f=>f[0]===ph)?.[1]||''))+'</div><b>'+esc(gloss)+'</b>'+examples(ex)+'</div>').join(''),!!relevant||!senses.length||full&&phrases.length<5));
+  function addPhrases(){
+   if(!phrases.length)return;
+   const ordered=relevant?[relevant,...phrases.filter(s=>s!==relevant)]:phrases;
+   add('phrases','Phrases',more('Phrases ('+phrases.length+')',ordered.map(([gloss,ph,ex])=>'<div class="phrase">'+ar(ph)+'<div class="trans">'+esc(roman(forms.find(f=>f[0]===ph)?.[1]||''))+'</div><b>'+esc(gloss)+'</b>'+examples(ex)+'</div>').join(''),true));
+  }
+  if(!relevant)addPhrases();
   if(variants.length)add('other','Other entries','<p class="spellings"><a href="'+findHref(plain(head))+'">Other entries for '+ar(plain(head))+'</a></p>');
   add('family','Word family',relation);
   add('sources','Sources & credits',sources(d));
@@ -1414,7 +1453,7 @@ async function showEntry(i,el,parts='',q=''){
 </script>
 <script>
 'use strict';
-let readIndex=0,importedText=null,mode='scroll',readActive=0,rows=[],focusLine=0,observer=null;
+let readIndex=0,importedText=null,readActive=0,rows=[],focusLine=0,observer=null;
 
 let romanOn=()=>getPref('roman','1')==='1',englishOn=()=>getPref('english','1')==='1';
 const listOfHits=new Map();
@@ -1431,8 +1470,8 @@ function tokens(line,index,linkedPhrases={}){
  if(!line[3])for(let j=0;j<words.length;j++){
   for(let end=Math.min(j+5,words.length)-1;end>j;end--){
    const phrase=line[0].slice(words[j].index,words[end].index+words[end][0].length),k=norm(phrase);
-   if(!lemmas.has(k)&&!aliases.has(k))continue;
-   const options=arabicSearch(phrase).map(item=>({...item,phrase,parts:'Phrase'}));
+   if(!recordedPhraseAlias(phrase)&&!lemmas.has(k)&&!aliases.has(k))continue;
+   const options=arabicSearch(phrase).map(item=>({...item,phrase:item.phrase||phrase,parts:'Phrase'}));
    if(!options.length)continue;
    for(let f=j;f<=end;f++)phrases.set(f,options);
    j=end;break
@@ -1452,19 +1491,20 @@ function tokens(line,index,linkedPhrases={}){
   s+=esc(line[0].slice(last,m.index));last=m.index+t.length;
   if(!r.length||r[0].i==null){s+=esc(t);continue}
   const j=hits.length;hits.push({word:t,matches:r});
-  s+='<button lang="ar" class="token" data-act="token" data-v="'+index+':'+j+'">'+esc(t)+'</button>'
+  s+=route==='read'?'<span lang="ar" role="button" tabindex="0" class="token" data-act="token" data-v="'+index+':'+j+'">'+esc(t)+'</span>':
+   '<button lang="ar" class="token" data-act="token" data-v="'+index+':'+j+'">'+esc(t)+'</button>'
  }
  listOfHits.set(index,hits);return s+esc(line[0].slice(last))
 }
 function lineHTML(line,i,watch){
  const [a,tr,en,,from]=line;
- return '<section class="line" data-line="'+i+'">'+(watch?'<button class="stamp" data-act="cue" data-v="'+i+'" aria-label="Play line '+(i+1)+'">'+icon('play',15)+(from!=null?timeStr(from):i+1)+'</button>':'')+'<div class="linebody"><div class="arabtext" dir="rtl" lang="ar">'+tokens(line,i)+'</div>'+(tr?wrap('trans',esc(tr)):'')+(en?wrap('eng',esc(en)):'')+'</div></section>'
+ return '<section class="line" data-line="'+i+'">'+(watch?'<button class="stamp" data-act="cue" data-v="'+i+'" aria-label="Play line '+(i+1)+'">'+icon('play',15)+(from!=null?timeStr(from):i+1)+'</button>':'')+'<div class="linebody">'+(a?'<div class="arabtext" dir="rtl" lang="ar">'+tokens(line,i)+'</div>':'')+(tr?wrap('trans',esc(tr)):'')+(en?wrap('eng',esc(en)):'')+'</div></section>'
 }
 function timeStr(t){return String(Math.floor(t/60)).padStart(2,'0')+':'+String(Math.floor(t%60)).padStart(2,'0')}
 function toolbar(){
  return '<div class="tools">'+(rows.some(l=>l[2])?switches('english','English',englishOn()):'')+(rows.some(l=>l[1])?switches('roman','Transliteration',romanOn()):'')+'</div>'
 }
-function vocab(){return '<aside class="vocab sheet" aria-label="Vocabulary"><div class="between"><h3>Vocabulary</h3>'+btn('dismiss','Close definition','close','flat dismiss')+'</div><div id="vwords"></div><div id="vdetail"></div></aside>'}
+function vocab(){return '<aside class="vocab sheet" aria-label="Dictionary"><div class="between"><h3>Dictionary</h3>'+btn('dismiss','Close definition','close','flat dismiss')+'</div><div id="vwords"></div><div id="vdetail"></div></aside>'}
 function closeDetail(){
  if(previousScroll!==null){window.scrollTo(0,previousScroll);previousScroll=null}
  let r=$('.vocab');r?.classList.remove('shown','mobilelist');if($('#vdetail'))$('#vdetail').innerHTML='';$$('.token.highlight').forEach(el=>el.classList.remove('highlight'))}
@@ -1476,7 +1516,7 @@ function wordList(k,force=false){
   let i=matches[0].i;if(unique.has(i))return '';unique.add(i);
   return '<button data-act="token" data-v="'+k+':'+n+'" class="vrow"><span>'+ar(heads[i][0])+'<small class="trans">'+esc(roman(heads[i][1]))+'</small></span><span>'+esc(brief(i))+'</span></button>'
  }).join('');
- panel.innerHTML='<p class="hint">'+(!links?'No dictionary matches in this line.':rows[k][3]?'Select a word to see its entry.':'Possible matches · Select a word to check its meaning.')+'</p>'+links
+ panel.innerHTML='<p class="hint">'+(!links?'No dictionary matches in this line.':rows[k]?.[3]?'Select a word to see its entry.':'Possible matches · Select a word to check its meaning.')+'</p>'+links
 }
 function inspect(v,n=0){
  let [li,j]=v.split(':').map(Number),hit=listOfHits.get(li)?.[j];if(!hit)return;
@@ -1486,47 +1526,99 @@ function inspect(v,n=0){
  const panel=$('.vocab');
  if(!$('.token.highlight[data-v="'+v+'"]'))closeDetail();
  panel.classList.add('shown');panel.scrollTop=0;
+ if(route==='read'){$('.readResult').scrollTop=0}
  
  $('.token[data-v="'+v+'"]')?.classList.add('highlight');
- $('#vdetail').innerHTML='<div class="detailhead"><bdi dir="rtl" class="ar">'+esc(word)+'</bdi><button data-act="allwords" class="textBtn">All words</button></div>'+
+ $('#vdetail').innerHTML='<div class="detailhead"><bdi dir="rtl" class="ar">'+esc(word)+'</bdi></div>'+
  (matches.length>1?'<div class="matches">'+matches.slice(0,24).map(({i,phrase},k)=>'<button class="'+(k===n?'selected':'')+'" data-act="sense" data-v="'+v+':'+k+'">'+ar(phrase||heads[i][0])+' '+esc(brief(i).slice(0,38))+'</button>').join('')+'</div>':'')+'<div class="sideentry"></div>';
  showEntry(i,$('.sideentry'),active.parts,word);
 }
-function importedLines(text){
- const lines=text.replace(/\r/g,'').trim().split(/\n+/).flatMap(l=>l.match(/[^.!?؟…]+(?:[.!?؟…]+[”"»]*)?|[.!?؟…]+/gu)||[l]).map(s=>s.trim()).filter(Boolean);
- return lines.map(x=>[x,'',''])
+// Reading and editing are distinct modes, in the same left-hand panel.
+function defaultReadText(){return readingExample.lines.map(([a,,e])=>[a,e].filter(Boolean).join('\n\n')).join('\n\n')}
+let readEditing=false;
+function currentReadText(){return readIndex===-1?(importedText?.text||''):defaultReadText()}
+function resetReaderLookup(){
+ closeDetail();listOfHits.clear();rows=[];readActive=0;
+ $('#vwords').innerHTML='<p class="hint" id="readHint">'+(readEditing?'Confirm your text to start reading.':'')+'</p>';
+}
+function readParagraphs(text){
+ return text.replace(/\r\n?/g,'\n').split('\n').map(line=>[line,'','']);
+}
+function hasReadingExcerpt(text){
+ // Hide attribution while editing; retain it if the licensed excerpt remains.
+ const normalized=t=>t.replace(/\s+/g,' ').trim();
+ const [a,,e]=readingExample.lines[0],value=normalized(text);
+ return value.includes(normalized(a))||value.includes(normalized(e));
+}
+function renderReadingText(text){
+ resetReaderLookup();
+ rows=readParagraphs(text);
+ $('#readText').innerHTML=rows.map((line,i)=>{
+  const value=line[0],arabic=/[ء-ي]/u.test(value);
+  if(!value.trim())return '<div class="readBlank" aria-hidden="true"></div>';
+  return '<p class="'+(arabic?'readArabic':'readEnglish')+'" dir="'+(arabic?'rtl':'auto')+'">'+(arabic?tokens(line,i):esc(value))+'</p>';
+ }).join('');
+ const source=$('#readSource');
+ source.hidden=!hasReadingExcerpt(text)||(/Five College Center for World Languages/i.test(text)&&/CC BY-NC-SA 4\.0/i.test(text));
+ $('#readText').parentElement?.append(source);
+}
+function beginReadEdit(){
+ if(readEditing)return;
+ readEditing=true;
+ showReader();
+ $('#textInput').focus();
+}
+function confirmReadEdit(){
+ if(!readEditing)return;
+ const text=$('#textInput').value.trim();
+ if(!/[ء-ي]/u.test(text)){
+  $('#readEditError').textContent='Paste Arabic text before confirming.';
+  $('#textInput').focus();return;
+ }
+ readIndex=-1;importedText={text};readEditing=false;showReader();
+}
+async function pasteReadText(){
+ if(!readEditing)return;
+ const input=$('#textInput');
+ input.focus();
+ const start=input.selectionStart,end=input.selectionEnd,old=input.value;
+ try{
+  if(!navigator.clipboard?.readText)throw Error('Clipboard unavailable');
+  const pasted=await navigator.clipboard.readText();
+  if(!input.isConnected||route!=='read'||!readEditing||input.value!==old)return;
+  const room=35000-(old.length-(end-start));
+  if(room<1)return;
+  input.setRangeText(pasted.slice(0,room),start,end,'end');
+  $('#readEditError').textContent='';
+ }catch(e){
+  if(input.isConnected&&route==='read'&&readEditing)$('#readEditError').textContent='Press Ctrl+V or ⌘V to paste into the text box.';
+ }
 }
 function showReader(){
  if(!lexReady){main.innerHTML='<div class="wrap">'+waitForDictionary()+'</div>';return}
- listOfHits.clear();const book=readIndex===-1?importedText:readings[readIndex];rows=book.lines;
- main.innerHTML='<section class="wrap learning"><div class="between title"><h1>Read</h1><button class="primary" data-act="paste">'+icon('edit',18)+' '+(readIndex===-1?'Edit text':'Paste text')+'</button></div>'+
- '<div class="studycols"><article class="sheet reader"><div class="between toolbar"><select id="book" aria-label="Reading">'+readings.map((b,i)=>'<option value="'+i+'" '+(i===readIndex?'selected':'')+'>'+esc(b.title)+'</option>').join('')+(importedText?'<option value="-1" '+(readIndex===-1?'selected':'')+'>My text</option>':'')+'</select><button class="textBtn" data-act="mode">'+icon(mode==='scroll'?'read':'grid',17)+(mode==='scroll'?'Sentence mode':'Full text')+'</button></div>'+
- toolbar()+'<div class="lines '+(englishOn()?'':'hideEng')+'">'+rows.map((l,i)=>lineHTML(l,i,false)).join('')+'</div><div class="navigator" '+(mode==='scroll'?'hidden':'')+'>'+btn('backread','Previous sentence','prev','outline')+'<span class="counter"></span>'+btn('fwdread','Next sentence','next','outline')+'</div></article>'+vocab()+'</div></section>';
- $('#book').onchange=e=>{readIndex=+e.target.value;readActive=0;showReader()};
- fitReader();$('.reader .lines').onclick=e=>{let l=e.target.closest('.line');if(l&&!e.target.closest('button')){readActive=+l.dataset.line;closeDetail();wordList(readActive);$('.vocab').classList.add('mobilelist')}};
-}
-function fitReader(){
- observer?.disconnect();closeDetail();
- let all=$$('.reader .line');all.forEach((l,i)=>l.hidden=mode==='single'&&i!==readActive);
- $('.counter').textContent=(readActive+1)+' / '+rows.length;
- $('[data-act=backread]').disabled=!readActive;$('[data-act=fwdread]').disabled=readActive>=rows.length-1;
- wordList(readActive,true);
- if(mode==='scroll'&&window.IntersectionObserver){
-  observer=new IntersectionObserver(items=>{
-   const visible=items.filter(x=>x.isIntersecting).sort((a,b)=>a.boundingClientRect.top-b.boundingClientRect.top);
-   if(!visible.length||$('.vocab.shown')||$('.vocab.mobilelist'))return;
-   readActive=+visible[0].target.dataset.line;wordList(readActive)
-  },{rootMargin:'-'+Math.floor(innerHeight*.18)+'px 0px -'+Math.floor(innerHeight*.48)+'px 0px'});
-  all.forEach(el=>observer.observe(el))
+ const text=currentReadText();
+ main.innerHTML='<section class="wrap learning readDemo">'+
+ '<div class="readWorkspace"><section class="readEditor" aria-label="Reading text">'+
+ '<div class="readPanelHead">'+(readEditing?
+ '<button type="button" class="textBtn" data-act="pasteRead">'+icon('edit',18)+' Paste text</button><button type="button" class="primary" data-act="confirmRead">Confirm</button>':
+ '<button type="button" class="textBtn" data-act="editRead">'+icon('edit',18)+' Edit</button>')+'</div>'+
+ (readEditing?'<textarea id="textInput" dir="auto" aria-label="Arabic and English text" placeholder="Paste Arabic text here…" spellcheck="false" maxlength="35000">'+esc(text)+'</textarea><p id="readEditError" class="hint" role="status"></p>':
+ '<p class="readInstructions">Click any underlined word to look it up. To read your own text, click Edit.</p><div class="readText" aria-label="Reading text"><div id="readText"></div></div>')+
+ '<p class="readSource" id="readSource" hidden>Example: <a href="'+esc(readingExample.source)+'" target="_blank" rel="noopener noreferrer">A Palestinian Lunch</a> by Five College Center for World Languages (CultureTalk). <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-NC-SA 4.0</a>.</p>'+
+ '</section><div class="readResult">'+vocab()+'</div></div></section>';
+ if(readEditing){
+  $('#readSource').hidden=true;
+  resetReaderLookup();
+  $('#textInput').oninput=()=>{$('#readEditError').textContent=''};
+ }else{
+  renderReadingText(text);
+  $('#readText').onkeydown=e=>{
+   if((e.key==='Enter'||e.key===' ')&&e.target.matches('.token')){
+    e.preventDefault();inspect(e.target.dataset.v);
+   }
+  };
  }
 }
-function textDialog(){
- dialog('Read your own text','<form id="pasteForm"><p>Paste Arabic text or open a UTF-8 text file. It stays in this tab.</p><textarea id="textInput" lang="ar" dir="auto" aria-label="Arabic text" placeholder="اكتب أو الصق نصاً هنا…" maxlength="35000" required>'+esc(importedText?.text||'')+'</textarea><input id="readFile" aria-label="Open a text file" type="file" accept=".txt,text/plain"><div class="between"><button type="button" class="textBtn" data-act="emptyText">Clear</button><button class="primary">Start reading</button></div></form>');
- $('#readFile').onchange=async e=>{let f=e.target.files[0];if(f){if(f.size>150000)return formErr('Choose a shorter text.');$('#textInput').value=await f.text()}};
- $('#pasteForm').onsubmit=e=>{e.preventDefault();let text=$('#textInput').value.trim();if(!/[ء-ي]/u.test(text)||text.length>35000)return formErr('Enter Arabic text up to 35,000 characters.');importedText={text,lines:importedLines(text)};readIndex=-1;readActive=0;modal.close();showReader()};
- $('#textInput').focus()
-}
-function formErr(msg){let p=$('#formError');if(!p){p=document.createElement('p');p.id='formError';p.setAttribute('role','alert');$('form',modal).prepend(p)}p.textContent=msg;p.scrollIntoView({block:'nearest'})}
 /* OL-watch */
 // The catalogue and its bilingual cues are local. Only the playback clock comes from YouTube.
 let program=0, seasonIndex=0, episodeIndex=0, displayed=-1, media=null;
@@ -2144,23 +2236,23 @@ function studyClick(a,v,b){
   if(['prev','replay','toggle','next'].includes(a))return watchAction(a);
  }
  switch(a){
-  case 'paste':textDialog();break;
-  case 'emptyText':$('#textInput').value='';$('#textInput').focus();break;
-  case 'token':inspect(v);break;
+  case 'editRead':beginReadEdit();break;
+  case 'confirmRead':confirmReadEdit();break;
+  case 'pasteRead':pasteReadText();break;
+  case 'token':if(route==='read'&&(readEditing||window.getSelection?.()?.toString()))break;inspect(v);break;
   case 'sense':inspect(v,+v.split(':')[2]);break;
   case 'allwords':case 'dismiss':{
+   if(route==='read'){resetReaderLookup();break}
    const li=Number($('.token.highlight')?.dataset.v.split(':')[0]);
    closeDetail();wordList(a==='allwords'&&Number.isInteger(li)?li:route==='read'?readActive:focusLine,true);
    if(a==='allwords')$('.vocab')?.classList.add('mobilelist');break
   }
-  case 'mode':mode=mode==='single'?'scroll':'single';showReader();if(mode==='scroll')$('[data-line="'+readActive+'"]').scrollIntoView({block:'center'});break;
-  case 'backread':case 'fwdread':readActive=Math.min(rows.length-1,Math.max(0,readActive+(a==='backread'?-1:1)));fitReader();break;
   case 'auto':$('[data-switch=auto]')?.click();break
  }
 }
 // The initial word cards use a small subset of the original rows, with stable IDs.
 // No network request is necessary to display the home page or start typing.
-const assetsOL={"heads":"assets/heads-9fca3bd4af11.bin","forms":"assets/forms-f7d5b5b8b351.bin","watch":"assets/season-bf5d211d8647.json"};
+const assetsOL={"heads":"assets/heads-9fca3bd4af11.bin","forms":"assets/forms-f7d5b5b8b351.bin","watch":"assets/season-a3ed93d723f2.json"};
 let lexReady=false,lexFailed=false,lexRequest=null,watchRequest=null;
 let lastSubmit=null, composingOL=false;
 // Browser timer throttling can hold background tabs for seconds per slice.
