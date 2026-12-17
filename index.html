@@ -97,7 +97,7 @@ footer{border-top:1px solid var(--line)}
 #keyboard [data-act=space]{max-width:145px;font-size:.875rem}#keyboard [data-act=del]{max-width:56px;font-size:1.04rem}
 
 /* The same area holds the sample list, query matches, and letter or topic results. */
-#feed{margin-top:32px}.inspired h2,.matchesList h2,.browse h2{text-align:center}
+#feed{margin-top:32px}.matchesList h2,.browse h2{text-align:center}
 .sampleTools,.segments{display:flex;align-items:center;justify-content:center}
 .sampleTools{gap:6px;margin:12px auto}
 .segments{padding:3px;border:1px solid var(--line);border-radius:23px;gap:3px}
@@ -302,7 +302,7 @@ form label{display:block;font-size:.94rem;font-weight:600;margin:16px 0}form inp
  #search{min-height:46px;gap:1px;padding-left:4px;padding-right:6px}
  #search input::placeholder{font-size:.95rem}#search button{width:31px}
  #keyboard>div{gap:2px}#keyboard button{font-size:1.18rem;height:36px}
- #feed{margin-top:26px}.inspired h2,.matchesList h2{font-size:1.36rem}
+ #feed{margin-top:26px}.matchesList h2{font-size:1.36rem}
  .sampleTools{margin:10px auto 13px}
  .segments button{padding:6px 12px;font-size:.88rem}
  #samples{margin-inline:0;padding:0 13px;border-radius:12px}
@@ -410,22 +410,8 @@ header:has(#quick:not(:empty)) nav{gap:19px}
 .contextLine .trans{font:italic 1.135rem/1.45 var(--serif);letter-spacing:.004em;margin-top:5px}
 .phraseEn{margin-top:3px;font-size:1.04rem}
 .featureLinks{display:flex;align-items:center;margin-top:21px}
-.featureLinks a,.cafe .between button{font-size:.97rem;font-weight:600;display:inline-flex;align-items:center;gap:9px;color:var(--blue)}
-.featureLinks a:hover,.cafe .between button:hover{text-decoration:underline;text-underline-offset:4px}
-.cafe{border-top:1px solid var(--line);padding:26px 0 30px;margin:39px auto;border-bottom:1px solid var(--line)}
-.cafe h2,.inspired h2{font-size:1.82rem}
-.cafeRows{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:20px 0 1px}
-.cafeItem{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 22px;border-left:1px solid var(--line)}
-.cafeItem:first-child{padding-left:0;border:0}
-.cafeItem:last-child{padding-right:0}
-.cafeItem a{display:flex;align-items:center;gap:17px;color:var(--ink)}
-.cafeItem a:hover{text-decoration:none}
-.cafeItem a:hover .ar{color:var(--blue);text-decoration:underline;text-underline-offset:4px}
-.cafeItem a .ar{font-size:calc(1.8rem * var(--arabic-scale));line-height:1.5;color:var(--sea)}
-.cafeItem a>span>span{display:block}
-.cafeItem a .trans{font:italic 1.045rem/1.4 var(--serif)}
-.cafeItem .say{border:0;color:var(--blue)}
-.inspired{max-width:690px;margin:auto}
+.featureLinks a{font-size:.97rem;font-weight:600;display:inline-flex;align-items:center;gap:9px;color:var(--blue)}
+.featureLinks a:hover{text-decoration:underline;text-underline-offset:4px}
 #samples{border-radius:7px}
 .segments{border-radius:8px}.segments button{border-radius:5px}
 .entryPhoto{float:right;width:min(27%,212px);aspect-ratio:1.42;margin:0 0 9px 21px}
@@ -436,8 +422,6 @@ header:has(#quick:not(:empty)) nav{gap:19px}
 @media(max-width:1080px){
  .head{gap:35px}nav{gap:24px}
  .feature{gap:5%;grid-template-columns:46% minmax(0,1fr)}
- .cafeItem{padding:0 12px;gap:3px}
- .cafeItem a{gap:10px}.cafeItem .say{width:29px}
  .coffeePhoto{aspect-ratio:1.24}
 
  header:has(#quick:not(:empty)) .head{gap:15px;width:95%}
@@ -445,9 +429,6 @@ header:has(#quick:not(:empty)) nav{gap:19px}
 @media(max-width:950px){
  .logo{font-size:1.3rem}.logo img{width:31px;margin-right:7px}
 
- .cafeRows{grid-template-columns:1fr 1fr;row-gap:24px}
- .cafeItem:nth-child(odd){border:0;padding:0 30px 0 0}
- .cafeItem:nth-child(even){padding:0 0 0 30px}
  .focusLine h2 .ar{font-size:calc(3.5rem * var(--arabic-scale))}
  .exampleAr{font-size:calc(1.67rem * var(--arabic-scale))}
  .coffeePhoto{aspect-ratio:1.12}
@@ -472,7 +453,6 @@ header:has(#quick:not(:empty)) nav{gap:19px}
  .coffeePhoto:hover img{width:145%}
  .focusLine{gap:12px}.gloss{gap:10px}
  .contextLine{margin-top:13px;padding-top:10px}
- .cafe{margin-top:31px}
 }
 @media(max-width:680px){
  #feed{max-width:490px;width:90%;margin-top:24px}
@@ -487,14 +467,6 @@ header:has(#quick:not(:empty)) nav{gap:19px}
  .exampleAr{font-size:calc(1.62rem * var(--arabic-scale))}
  .contextLine .trans{font-size:1.05rem}
  .featureLinks{margin-top:15px}
- .cafe{padding:20px 0;margin:26px 0}
- .cafe h2,.inspired h2{font-size:1.55rem}
- .cafe .between button{font-size:.9rem}
- .cafeItem:nth-child(odd){padding-right:10px}
- .cafeItem:nth-child(even){padding-left:13px}
- .cafeItem a{display:block}.cafeItem a>span>span{display:inline-block;font-size:.935rem}
- .cafeItem a .trans{margin-right:6px;font-size:.94rem}
- .cafeItem a .ar{font-size:calc(1.6rem * var(--arabic-scale))}
  .entryPhoto{float:none;margin:12px 0;width:100%;aspect-ratio:1.9}
  .entryPhoto img{width:96%;min-width:102%}
  .searchMast #query::placeholder{font-size:.96rem}
@@ -514,7 +486,6 @@ header:has(#quick:not(:empty)) nav{gap:19px}
 }
 @media(min-width:541px){.lookupSubmit svg{display:none}}
 @media(max-width:380px){
- .cafe .between{gap:6px}.cafe .between button{gap:5px}
  .searchMast #query::placeholder{font-size:.83rem}
  .segments button{padding:6px 9px}
 }
@@ -1128,19 +1099,14 @@ function searchMast(q){
 }
 function feature(){
  const i=byId(26910),[a,tr,en,keys]=readings[0].lines[1];
- const link=idHref(i),tags=['finjān','sukkar','šāy','mayy'];
- const related=[24732,14501,15460,31436].map((id,k)=>{
-   const j=byId(id);return '<div class="cafeItem"><a href="'+idHref(j)+'">'+ar(heads[j][0])+'<span><span class="trans">'+tags[k]+'</span><span>'+esc(brief(j))+'</span></span></a>'+speaker(j)+'</div>'
- }).join('');
+ const link=idHref(i);
  return '<section class="feature"><a class="coffeePhoto" href="'+link+'" aria-label="Open the dictionary entry for coffee"><img fetchpriority="high" decoding="async" alt="Black coffee in a white cup decorated with Arabic calligraphy" src="'+cupPhoto+'"></a><div class="wordInfo">'+
  '<div class="kicker">Featured word</div>'+
  '<div class="focusLine"><h2><a href="'+link+'">'+ar(heads[i][0])+'</a></h2>'+speaker(i)+'<span class="trans">ʔahwe</span></div>'+
  '<div class="gloss"><span>Coffee</span><em>feminine noun</em></div>'+
  '<div class="contextLine"><div class="exampleAr" dir="rtl" lang="ar">'+linkedArabic(a,keys).replace('>قهوة</a>',' class="focusWord">قهوة</a>')+'</div>'+
  '<div class="trans">'+esc(tr)+'</div><div class="phraseEn">'+esc(en)+'</div></div>'+
- '<div class="featureLinks"><a href="'+link+'">'+icon('book',18)+'View full entry</a></div></div></section>'+
- '<section class="cafe"><div class="between"><h2>At the café</h2><button data-act="cafeDialogue">'+icon('talk',19)+' Read dialogue</button></div>'+
- '<div class="cafeRows">'+related+'</div></section>'
+ '<div class="featureLinks"><a href="'+link+'">'+icon('book',18)+'View full entry</a></div></div></section>'
 }
 Object.assign(icons,{
  talk:'M7 17l-4 4v-7a8 8 0 1 1 7.7 4M15 9a6 6 0 0 1 6 6v6l-3-2a6 6 0 1 1-3-10Z'
@@ -1157,25 +1123,11 @@ const initialForms={'ء':'ا','ة':'ت','ى':'ي','ی':'ي','ئ':'ي','ؤ':'و',
 
 const arabicOrder=new Intl.Collator('ar',{sensitivity:'base'});
 const perPage=24;
-let listing=[],listingTitle='',listingTerm='',shown=perPage,filter='all',picks=[];
+let listing=[],listingTitle='',listingTerm='',shown=perPage;
 let keyboardOpen=getPref('photoKeys','0')==='1';
-const sampleText=readings.flatMap((book,b)=>book.lines.map((line,n)=>({line,b,n})));
-const sampleSound=phraseLesson.lines.map((line,n)=>({line,sound:byId(phraseKeys[n])}));
-function rotateSamples(){
- const take=(arr,n)=>{
-  const other=arr.filter(s=>!picks.includes(s)),prior=arr.filter(s=>picks.includes(s));
-  function shuffle(a){
-   for(let j=a.length-1;j>0;j--){const k=Math.floor(Math.random()*(j+1));[a[k],a[j]]=[a[j],a[k]]}
-   return a
-  }
-  return [...shuffle(other),...shuffle(prior)].slice(0,n);
- };
- if(filter==='all'){
-  const [a,b,c]=take(sampleText,3),[d,e]=take(sampleSound,2);picks=[a,d,b,e,c]
- }else picks=take(filter==='sentences'?sampleText:sampleSound,5);
-}
-function idHref(i,term=''){
- return '#dictionary?id='+encodeURIComponent(heads[i][6])+(term?'&from='+encodeURIComponent(term):'')
+function idHref(i,term=''){return entryHref(heads[i][6],term)}
+function entryHref(id,term=''){
+ return '#dictionary?id='+encodeURIComponent(id)+(term?'&from='+encodeURIComponent(term):'')
 }
 const findHref=word=>'#dictionary?q='+encodeURIComponent(word);
 function linkedArabic(a,keys,focus){
@@ -1193,20 +1145,6 @@ function linkedArabic(a,keys,focus){
   return '<a href="'+findHref(word)+'">'+esc(word)+'</a>'
  }).join('')
 }
-function sampleRows(){
- if(!picks.length)rotateSamples();
- return picks.map(({line:[a,tr,en,keys],sound,b,n})=>{
-  const action=sound!=null?speaker(sound):btn('readExample','Read this passage','read','readExample',b+':'+n);
-  return '<li>'+action+'<div class="translations"><span class="trans" dir="ltr">'+esc(tr)+'</span><span class="eng">'+esc(en)+'</span></div>'+
-   '<div class="sampleArabic" dir="rtl" lang="ar">'+linkedArabic(a,keys)+'</div></li>'
- }).join('')
-}
-function inspired(){
- return feature()+'<section class="inspired"><h2>Get inspired</h2><div class="sampleTools"><div class="segments" role="group" aria-label="Example type">'+
-  [['all','All'],['sentences','Sentences'],['audio','With audio']].map(([key,title])=>
-   '<button data-act="pick" data-v="'+key+'" aria-pressed="'+(filter===key)+'">'+title+'</button>').join('')+'</div>'+
-  btn('refresh','Show five other examples','refresh','flat')+'</div><ul id="samples">'+sampleRows()+'</ul></section>'
-}
 function keyboard(){
  const keys=['ضصثقفغعهخحجد','شسيبلاتنمكط','ئءؤرىةوزظذ','أإآ'];
  return '<div id="keyboard" role="group" aria-label="Arabic keyboard" '+(keyboardOpen?'':'hidden')+'>'+keys.map((row,j)=>
@@ -1216,7 +1154,7 @@ function keyboard(){
 function searchBar(value='',quick=false){
  return '<div class="searchbox"><form role="search" id="search">'+(quick?'<button class="search-icon" type="submit" aria-label="Search">'+icon('search',21)+'</button>':'<span class="search-icon">'+icon('search',23)+'</span>')+
  '<input type="text" id="query" dir="auto" autocomplete="off" spellcheck="false" enterkeyhint="search" maxlength="120" aria-label="Search in Arabic, English or transliteration" placeholder="'+
- (quick?'Search dictionary':'Arabic, English or transliteration')+'" value="'+esc(value)+'">'+
+ (quick?'Search dictionary':'Search e.g. كتب, katab or write')+'" value="'+esc(value)+'">'+
  '<button type="button" data-act="clear" id="clear" aria-label="Clear search" '+(value?'':'hidden')+'>'+icon('close',16)+'</button>'+
  (quick?'':'<button type="button" data-act="keyboard" aria-label="Arabic keyboard" title="Arabic keyboard" aria-controls="keyboard" aria-expanded="'+keyboardOpen+'">'+icon('keys',22)+'</button>')+
  (quick?'':'<button type="submit" class="lookupSubmit" aria-label="Search">Search'+icon('search',21)+'</button>')+'</form>'+(quick?'<div id="suggest" hidden></div>':keyboard())+'</div>'
@@ -1288,7 +1226,7 @@ function fillDictionary(args){
  }else if(alphabet.includes(letter)){
   listingTitle='Words beginning with '+letter;
   listing=byLetter.get(letter).slice().sort((x,y)=>arabicOrder.compare(searchData[x.i][0],searchData[y.i][0]))
- }else{$('#feed').innerHTML=inspired();return}
+ }else{$('#feed').innerHTML=feature();return}
  selected=listing[0]?.i??-1;
  document.title=(query||listingTitle)+' · OpenLevantine';
  $('#feed').innerHTML='<section class="matchesList">'+(!query?'<a class="backToHome" href="#dictionary">Back to dictionary</a>':'')+
@@ -1313,14 +1251,6 @@ function dictionary(args){
 }
 function dictionaryClick(a,b,v){
  switch(a){
-  case 'cafeDialogue':readIndex=0;readActive=0;mode='scroll';goto('read');break;
-  case 'refresh':case 'pick':
-   if(a==='pick'&&v===filter)return;
-   if(a==='pick')filter=v;
-   rotateSamples();$('#samples').innerHTML=sampleRows();
-   $$('[data-act=pick]').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.v===filter)));break;
-  case 'readExample':
-   [readIndex,readActive]=v.split(':').map(Number);mode='single';goto('read');break;
   case 'more':{
    const first=shown;shown+=perPage;$('#listBody').innerHTML=pageHits();
    $$('.hitLink')[first]?.focus({preventScroll:true});break
