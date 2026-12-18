@@ -233,7 +233,7 @@ def sources(maknuune, wiktionary, references, audio, participle_table):
                                     for n, url in enumerate(urls, 1)))
     if participle_table:
         items.append(f'Active participle checked against Lingualism · Palestinian Arabic Verbs · Table {int(participle_table)}')
-    for n, (_, _, creator, url) in enumerate(audio, 1):
+    for n, (_, _, creator, url, *_) in enumerate(audio, 1):
         items.append(credit(url, f'Recording {n} · Wikimedia Commons') + ' · ' + escape(creator)
                      + ' · Unedited MP3 · ' + credit(LICENSE, 'CC BY-SA 4.0'))
     return ('<details><summary>Sources &amp; credits</summary><ul><li>' + '</li><li>'.join(items)
@@ -243,7 +243,7 @@ def sources(maknuune, wiktionary, references, audio, participle_table):
 
 
 def render_record(head, record, sounds, roots):
-    word, pron, pos, _, root, _, record_id, legacy_ids = head
+    word, pron, pos, _, root, _, record_id, legacy_ids = head[:8]
     definitions, forms, audio, extra, maknuune, wiki, tables, inferred, refs, genders = record[:10]
     construct, participle_source = (record[10:] + [None, None])[:2]
     shapes = list(dict.fromkeys((a, t, role, region, derived, *(note + ['', ''])[:2])
@@ -293,10 +293,10 @@ def render_record(head, record, sounds, roots):
             f'<li><strong>{meaning(n, gloss)}</strong>{examples(rows)}</li>' for n, (gloss, rows) in enumerate(senses)) + '</ol>')
     if extra:
         content.append('<h3>Examples</h3>' + examples(extra))
-    for n, (filename, region, _, _) in enumerate(audio, 1):
+    for n, (filename, region, _, _, *form) in enumerate(audio, 1):
         if filename not in sounds:
             raise ValueError(f'Missing audio file: {filename}')
-        label = escape(f'Recording {n}' + (f' · {region}' if region else ''))
+        label = escape(' · '.join(filter(None, [f'Recording {n}', region, *form])))
         content.append(f'<div class="recording"><span>{label}</span> <audio controls preload="none" '
                        f'aria-label="{label}" src="/sounds/{quote(filename)}"></audio></div>')
     if shapes:
@@ -362,6 +362,26 @@ def groups_from_site(site):
         if head[4]:
             roots[head[4]][key] = None
     return groups, roots, skipped
+
+
+def redirect_merged_words(site, groups):
+    targets = defaultdict(set)
+    for key, entries in groups.items():
+        for head, _ in entries:
+            aliases = [old.split('#', 1)[0] for old in head[7] if '#' in old]
+            if len(head) > 8:
+                aliases.extend(row[1] for row in head[8])
+            for spelling in aliases:
+                old = slug(spelling)
+                if old and old not in groups and old != 'browse' and Path(old).name == old and not old.startswith('.'):
+                    targets[old].add(word_url(key) + '#' + quote(head[6], safe=''))
+    for old, urls in targets.items():
+        url = next(iter(urls)) if len(urls) == 1 else '/#dictionary?q=' + quote(old.replace('-', ' '), safe='')
+        directory = site / 'dictionary' / old
+        directory.mkdir()
+        (directory / 'index.html').write_text(
+            f'<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0; url={escape(url)}">'
+            f'<title>OpenLevantine</title><a href="{escape(url)}">Open dictionary entry</a>', encoding='utf-8')
 
 
 def redirect_browse_pages(site, groups):
@@ -550,6 +570,7 @@ def build(site):
             handle.write(with_web_analytics(html))
         urls.append(url)
     redirects = redirect_browse_pages(site, groups)
+    redirect_merged_words(site, groups)
     copyfile(HERE / FAVICON_FILENAME, site / FAVICON_FILENAME)
     update_home(site, origin)
     app = word_app(site)

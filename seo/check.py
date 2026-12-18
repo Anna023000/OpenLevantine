@@ -83,9 +83,20 @@ def check(site):
     assert (site / 'dictionary/index.html').resolve() in retired
     for page in retired:
         name = page.relative_to(site.resolve()).as_posix()
-        assert name == 'dictionary/index.html' or name.startswith('dictionary/browse/'), name
         redirect = Document(page)
-        assert redirect.refresh == ['0; url=/'] and redirect.links == ['/'] and not redirect.headings, name
+        assert len(redirect.links) == 1 and not redirect.headings, name
+        target, = redirect.links
+        assert redirect.refresh == ['0; url=' + target], name
+        if name == 'dictionary/index.html' or name.startswith('dictionary/browse/'):
+            assert target == '/', name
+        else:
+            dest = urlsplit(target)
+            assert name.startswith('dictionary/') and not dest.netloc and not dest.scheme, name
+            path = unquote(dest.path)
+            if path == '/':
+                assert dest.fragment.startswith('dictionary?q='), name
+            else:
+                assert path in docs and unquote(dest.fragment) in docs[path].anchors, name
 
     edges = {}
     for path, doc in docs.items():
@@ -115,9 +126,10 @@ def check(site):
     def body(path):
         return (site / path.strip('/') / 'index.html').read_text(encoding='utf-8')
 
-    biddi = body('/dictionary/بدي/')
+    biddi = body('/dictionary/بد/')
+    assert 'بد#Preposition_2' in unquote(body('/dictionary/بدي/'))
     coffee = body('/dictionary/قهوة/')
-    assert 'I want' in biddi and '<audio' in biddi and 'Wiktionary' in biddi
+    assert 'want; need; require' in biddi and '<audio' in biddi and 'Wiktionary' in biddi
     assert 'mk-26910' in coffee and 'mk-26911' in coffee and 'coffeehouse' in coffee
     assert 'Sources &amp; credits' in coffee and 'CC BY-SA 4.0' in coffee
     for word in (biddi, coffee, body('/dictionary/إفتاء/')):
