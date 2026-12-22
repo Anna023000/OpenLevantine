@@ -33,6 +33,24 @@ jobs:
           test "$(find site/sounds -name '*.mp3' | wc -l)" -eq 2529
           test "$(find site -maxdepth 1 -name 'Lesson-0?-Course.html' | wc -l)" -eq 4
           test "$(find site/Lesson-0?-Audio -name '*.webm' | wc -l)" -eq 923
+      - name: Prefer R2 with same-site audio fallback
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          for n in range(1, 5):
+              page = Path(f'site/Lesson-{n:02}-Course.html')
+              html = page.read_text()
+              play = "audio.src = info.src;"
+              close = "audio.removeAttribute('src');"
+              assert html.count(play) == html.count(close) == 1
+              html = html.replace(play, """const primary = document.createElement('source');
+              primary.src = 'https://audio.openlevantine.org/' + info.src;
+              const backup = document.createElement('source');
+              backup.src = info.src;
+              audio.replaceChildren(primary, backup);
+              audio.load();""")
+              page.write_text(html.replace(close, "audio.replaceChildren();"))
+          PY
       - name: Generate dictionary pages and sitemap
         run: |
           python3 seo/build.py site
