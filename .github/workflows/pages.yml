@@ -25,12 +25,14 @@ jobs:
           mkdir site
           cp index.html coffee-tatreez.html CNAME site/
           touch site/.nojekyll
-          for pack in dictionary.zip sounds-1.zip sounds-2.zip sounds-3.zip; do
+          for pack in dictionary.zip sounds-1.zip sounds-2.zip sounds-3.zip lessons-*.zip; do
             unzip -qn "$pack" -d site
           done
           test -s site/data/heads.js
           test -s site/data/forms.js
           test "$(find site/sounds -name '*.mp3' | wc -l)" -eq 2529
+          test "$(find site -maxdepth 1 -name 'Lesson-0?-Course.html' | wc -l)" -eq 4
+          test "$(find site/Lesson-0?-Audio -name '*.webm' | wc -l)" -eq 923
       - name: Generate dictionary pages and sitemap
         run: |
           python3 seo/build.py site

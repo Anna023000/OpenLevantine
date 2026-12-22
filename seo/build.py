@@ -450,7 +450,9 @@ def study_nav(blog=False):
     tabs = ''.join(f'<a href="{prefix}#{route}">{title}</a>'
                    for route, title in [('dictionary', 'Dictionary'), ('watch', 'Watch'), ('read', 'Read')])
     active = ' aria-current="page"' if blog else ''
-    return f'<nav aria-label="Study tools">{tabs}<a href="/blog/"{active}>Blog</a></nav>'
+    return (f'<nav aria-label="Study tools">{tabs}'
+            f'<a href="/Lesson-01-Course.html">Lessons</a>'
+            f'<a href="/blog/"{active}>Blog</a></nav>')
 
 
 def write_blog(site, origin, post):
