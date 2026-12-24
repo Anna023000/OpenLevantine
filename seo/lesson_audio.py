@@ -26,7 +26,7 @@ PLAYER = """
 
   // Establish reachability once, outside the tap handler. Some resolvers may
   // still route the new hostname to the previous DNS provider.
-  if (typeof fetch === 'function') {
+  if (/^Lesson-0[1-4]-Audio/.test(AUDIO[initial.items[0][0]].src) && typeof fetch === 'function') {
     fetch(audioOrigin + AUDIO[initial.items[0][0]].src, {
       mode: 'no-cors', credentials: 'omit', referrerPolicy: 'no-referrer'
     }).then(() => { r2Available = true; }).catch(() => {});
@@ -107,7 +107,7 @@ def prepare(page):
 
     for key in keys:
         rel = audio[key]['src']
-        assert re.fullmatch(r'Lesson-0[1-4]-Audio/[\w-]+\.webm', rel)
+        assert re.fullmatch(r'Lesson-(?:0[1-9]|1[0-6])-Audio/[\w-]+\.webm', rel)
         f = page.parent / rel
         if f.stat().st_size > 65536:
             continue
@@ -136,5 +136,5 @@ def prepare(page):
 
 
 if __name__ == '__main__':
-    for n in range(1, 5):
+    for n in range(1, 17):
         prepare(Path(sys.argv[1]) / f'Lesson-{n:02}-Course.html')

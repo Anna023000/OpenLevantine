@@ -74,21 +74,21 @@ def check(site):
         assert doc.icons == [('/favicon.png', 'image/png', '96x96')], url
         assert doc.headings == doc.titles == len(doc.descriptions) == 1 and doc.descriptions[0], url
         assert not doc.refresh, url
-        if path.startswith('/dictionary/'):
-            assert doc.word_entry and path != '/dictionary/' and not path.startswith('/dictionary/browse/'), url
+        if path.startswith('/dictionary/') and path != '/dictionary/' and not path.startswith('/dictionary/browse/'):
+            assert doc.word_entry and 'entry' in doc.anchors, url
         docs[path] = doc
         paths.add(page.resolve())
     expected = {p.resolve() for p in site.rglob('index.html')}
     retired = expected - paths
-    assert (site / 'dictionary/index.html').resolve() in retired
+    assert '/dictionary/' in docs and any(path.startswith('/dictionary/browse/') for path in docs)
     for page in retired:
         name = page.relative_to(site.resolve()).as_posix()
         redirect = Document(page)
         assert len(redirect.links) == 1 and not redirect.headings, name
         target, = redirect.links
         assert redirect.refresh == ['0; url=' + target], name
-        if name == 'dictionary/index.html' or name.startswith('dictionary/browse/'):
-            assert target == '/', name
+        if name == 'dictionary/browse/index.html':
+            assert target == '/dictionary/', name
         else:
             dest = urlsplit(target)
             assert name.startswith('dictionary/') and not dest.netloc and not dest.scheme, name
@@ -106,7 +106,6 @@ def check(site):
             if parsed.netloc != domain or parsed.scheme != 'https':
                 continue
             target = unquote(parsed.path)
-            assert target != '/dictionary/' and not target.startswith('/dictionary/browse/'), (path, href)
             if target in docs:
                 fragment = unquote(parsed.fragment)
                 # The home app uses hash routing for its interactive views.
@@ -121,7 +120,11 @@ def check(site):
         for target in edges[pending.popleft()] - visited:
             visited.add(target)
             pending.append(target)
-    assert all(docs[path].word_entry for path in set(docs) - visited), 'Non-dictionary content must be reachable from the homepage.'
+    missing = set(docs) - visited
+    assert not missing, (len(missing), 'unreachable from homepage', sorted(missing)[:5])
+    listed = {target for path in edges if path.startswith('/dictionary/browse/') for target in edges[path]}
+    unlisted = {path for path, doc in docs.items() if doc.word_entry} - listed
+    assert not unlisted, ('missing from letter directory', sorted(unlisted)[:5])
 
     def body(path):
         return (site / path.strip('/') / 'index.html').read_text(encoding='utf-8')
@@ -141,7 +144,7 @@ def check(site):
     assert 'BlogPosting' in body(blog_path)
     assert not (site / 'guides').exists()
     assert 'Permanent link to this entry' in body('/')
-    print(f'Checked {len(docs):,} canonical pages, {len(retired)} browse redirects, static assets, and internal links.')
+    print(f'Checked {len(docs):,} canonical pages, {len(retired)} redirects, static assets, and internal links.')
 
 
 if __name__ == '__main__':

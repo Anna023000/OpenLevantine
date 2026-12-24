@@ -1,6 +1,6 @@
 """Build crawlable dictionary and blog pages from the public Pages artifact."""
 import argparse
-from collections import Counter, defaultdict
+from collections import defaultdict
 import hashlib
 from html import escape
 import json
@@ -123,6 +123,19 @@ def word_app(site):
         raise ValueError('Review the interactive dictionary routing.')
     script = script.replace(route, "initialWordHash().slice(1).split('?')", 1)
     script = script.replace(navigation, "function goto(k){location.assign('/#'+k)}", 1)
+    # Keep the server-rendered entry until the interactive version is ready.
+    def adapt(original, replacement):
+        nonlocal script
+        if script.count(original) != 1:
+            raise ValueError(f'Review word-page rendering: {original}')
+        script = script.replace(original, replacement)
+    adapt("if(!lexReady&&args.get('id')){", "if(!lexReady&&args.get('id')){if(main.querySelector('.wordFallback'))return;")
+    adapt("if(lexReady)renderPage();else main.innerHTML=", "if(lexReady)renderPage();else if(!main.querySelector('.wordFallback'))main.innerHTML=")
+    adapt('''main.innerHTML='<article class="entry"''', '''if(!main.querySelector(".wordFallback"))main.innerHTML='<article class="entry"''')
+    adapt("el.innerHTML='<p class=\"hint\">Opening entry", "if(!el.querySelector('.wordFallback'))el.innerHTML='<p class=\"hint\">Opening entry")
+    adapt("catch(error){el.innerHTML='<p>Could not load this entry.", "catch(error){if(!el.querySelector('.wordFallback'))el.innerHTML='<p>Could not load this entry.")
+    adapt("document.title=route==='dictionary'?", "if(!main.dataset.wordEntries)document.title=route==='dictionary'?")
+    adapt("selected=i;document.title=heads[i][0]", "selected=i;if(!main.dataset.wordEntries)document.title=heads[i][0]")
     script = """'use strict';
 function initialWordHash(){
  const entries=JSON.parse(document.querySelector('main').dataset.wordEntries);
@@ -132,11 +145,7 @@ function initialWordHash(){
  return '#dictionary?id='+encodeURIComponent((selected||entries[0])[0]);
 }
 """ + script
-    css = css.replace('"assets/', '"/assets/') + '''
-.entryLoading { display: none; }
-.entryAppStarting .entryLoading { display: block; }
-.entryAppStarting .wordFallback { display: none; }
-'''
+    css = css.replace('"assets/', '"/assets/')
 
     def asset(name, data, extension):
         encoded = data.encode('utf-8')
@@ -157,16 +166,14 @@ def interactive_word_page(html, url, entries, app):
     dataset = f'data-word-entries="{escape(json.dumps(ids, ensure_ascii=False))}"'
     content = content.replace('href="#', f'href="{escape(url)}#')
     content = (f'<main id="main" {dataset}>'
-               '<div class="wrap entryLoading" role="status">Loading dictionary…</div>'
-               f'<section class="wrap container wordFallback" id="content">{content}</section></main>')
+               '<article class="entry" id="entry">'
+               f'<section class="wrap container wordFallback" id="content">{content}</section></article></main>')
     shell = re.sub(r'<main id="main">.*?</main>', lambda _: content, shell, count=1, flags=re.S)
     css_link = f'<link rel="stylesheet" href="{css}">'
     template = template.replace('<link rel="stylesheet" href="/assets/dictionary-pages.css">',
                                 css_link + '\n<base href="/">', 1)
-    template = template.replace('</head>',
-                                "<script>document.documentElement.classList.add('entryAppStarting')</script>\n</head>", 1)
     return (template + '<body>' + shell
-            + f'<script defer src="{script}" onerror="document.documentElement.classList.remove(\'entryAppStarting\')"></script>'
+            + f'<script defer src="{script}"></script>'
             + '</body>\n</html>\n')
 
 
@@ -248,7 +255,8 @@ def render_record(head, record, sounds, roots):
     construct, participle_source = (record[10:] + [None, None])[:2]
     shapes = list(dict.fromkeys((a, t, role, region, derived, *(note + ['', ''])[:2])
                                for a, t, role, region, derived, *note in forms
-                               if role != 'phrase' and role not in PARTICIPLE_ROLES and (a != word or (t and t != pron))))
+                               if role != 'phrase' and role not in PARTICIPLE_ROLES
+                               and (a != word or (t and t != pron) or (len(note) > 1 and note[1]))))
     def form_link(word, target):
         return link(word_url(slug(word)) + '#' + quote(target, safe=''), ar(word)) if target else ar(word)
 
@@ -284,6 +292,8 @@ def render_record(head, record, sounds, roots):
     anchors = ''.join(f'<span id="{escape(ident)}"></span>' for ident in legacy_ids)
     content = [f'<section class="record" id="{escape(record_id)}">{anchors}<h2>{ar(word)}'
                + (f' <span class="pron">{escape(roman(pron))}</span>' if pron else '') + '</h2>']
+    if len(record) > 13 and record[13]:
+        content.append(f'<p class="muted">Also written as {ar(record[13])}</p>')
     attributes = [pos, *genders]
     content.append('<p class="muted">' + escape(' · '.join(filter(None, attributes)))
                    + (f' · Root {ar(root.replace(".", " "))}' if root else '') + '</p>')
@@ -367,8 +377,11 @@ def groups_from_site(site):
 def redirect_merged_words(site, groups):
     targets = defaultdict(set)
     for key, entries in groups.items():
-        for head, _ in entries:
+        for head, record in entries:
             aliases = [old.split('#', 1)[0] for old in head[7] if '#' in old]
+            if head[7] and len(record) > 13 and record[13]:
+                # The former spelling had its own page only for the merged sense.
+                aliases.append(record[13])
             if len(head) > 8:
                 aliases.extend(row[1] for row in head[8])
             for spelling in aliases:
@@ -384,30 +397,41 @@ def redirect_merged_words(site, groups):
             f'<title>OpenLevantine</title><a href="{escape(url)}">Open dictionary entry</a>', encoding='utf-8')
 
 
-def redirect_browse_pages(site, groups):
-    """Keep old directory links working without generating indexable browse pages."""
-    buckets = Counter()
-    for key in groups:
+def index_pages(write, groups):
+    buckets = defaultdict(list)
+    for key in sorted(groups, key=lambda s: (s.translate(ALIF), s)):
         first = key[0].translate(ALIF)
         letter = INITIALS.get(first, first)
-        buckets[letter if letter in ALPHABET else 'other'] += 1
-    paths = [site / 'dictionary', site / 'dictionary' / 'browse']
+        buckets[letter if letter in ALPHABET else 'other'].append(key)
+    headings = [(letter, ar(letter)) for letter in ALPHABET if letter in buckets]
+    if 'other' in buckets:
+        headings.append(('other', 'Other spellings'))
+    links = ''.join(f'<li>{link("/dictionary/browse/" + quote(letter) + "/", label)} '
+                    f'<small>{len(buckets[letter]):,}</small></li>' for letter, label in headings)
+    write('/dictionary/', 'Browse the Levantine Arabic Dictionary',
+          'Browse Levantine Arabic dictionary headwords and phrases by Arabic letter.',
+          '<h1>Browse the Levantine Arabic Dictionary</h1>'
+          '<p>Select a letter to find words and phrases. You can also '
+          '<a href="/">search by English meaning, Arabic spelling or transliteration</a>.</p>'
+          f'<ul class="letters">{links}</ul>')
     page_size = 180
-    for letter, size in buckets.items():
-        base = site / 'dictionary' / 'browse' / letter
-        count = (size + page_size - 1) // page_size
-        paths.extend(base if n == 1 else base / str(n) for n in range(1, count + 1))
-    html = '''<!doctype html>
-<html lang="en"><head><meta charset="utf-8">
-<meta http-equiv="refresh" content="0; url=/">
-<title>OpenLevantine</title></head>
-<body><a href="/">Open the OpenLevantine dictionary</a></body></html>
-'''
-    for directory in paths:
-        directory.mkdir(parents=True, exist_ok=True)
-        with (directory / 'index.html').open('x', encoding='utf-8') as handle:
-            handle.write(html)
-    return len(paths)
+    for letter, label in headings:
+        keys = buckets[letter]
+        base = '/dictionary/browse/' + quote(letter) + '/'
+        letter_title = 'Other spellings' if letter == 'other' else f'Words starting with {letter}'
+        count = (len(keys) + page_size - 1) // page_size
+        for n in range(1, count + 1):
+            url = base if n == 1 else f'{base}{n}/'
+            pages = ' '.join(f'<span aria-current="page">{i}</span>' if i == n
+                             else link(base if i == 1 else f'{base}{i}/', str(i)) for i in range(1, count + 1))
+            items = ''.join(f'<li>{link(word_url(k), ar(plain(groups[k][0][0][0])))}</li>'
+                            for k in keys[(n - 1) * page_size:n * page_size])
+            title = letter_title + (f' · Page {n}' if count > 1 else '')
+            heading = label if letter == 'other' else f'Words starting with {label}'
+            paging = f'<nav class="pages" aria-label="Word-list pages">{pages}</nav>' if count > 1 else ''
+            write(url, title, f'{title} in the OpenLevantine dictionary.',
+                  '<p class="breadcrumb"><a href="/dictionary/">Browse dictionary</a></p>'
+                  f'<h1>{heading}</h1><ul class="word-list">{items}</ul>{paging}')
 
 
 def blog_article(post):
@@ -537,6 +561,9 @@ def update_home(site, origin):
             f"document.title=route==='dictionary'?{title}:'OpenLevantine · '+(route==='watch'?'Watch':'Read');")
     replace(r"document\.title='OpenLevantine · Levantine Arabic Dictionary';", f'document.title={title};')
     replace('<nav aria-label="Study tools"></nav>', study_nav())
+    # Outside the router's main element so it survives client-side navigation.
+    replace('<span>OpenLevantine</span><button data-act="credits">',
+            '<span>OpenLevantine</span><a href="/dictionary/">Browse dictionary</a><button data-act="credits">')
     replace(r'/\* /OL-styles \*/', '@media(max-width:420px){nav,header:has(#quick:not(:empty)) nav{gap:clamp(12px, 5vw, 24px)}}\n/* /OL-styles */')
     html = html.replace('<link rel="canonical"', '<meta property="og:type" content="website">\n'
                         f'<meta property="og:title" content="{escape(SITE_TITLE)}">\n'
@@ -571,7 +598,10 @@ def build(site):
         with out.open('x', encoding='utf-8') as handle:
             handle.write(with_web_analytics(html))
         urls.append(url)
-    redirects = redirect_browse_pages(site, groups)
+    index_pages(write, groups)
+    (site / 'dictionary/browse/index.html').write_text(
+        '<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0; url=/dictionary/">'
+        '<title>Browse dictionary</title><a href="/dictionary/">Browse dictionary</a>', encoding='utf-8')
     redirect_merged_words(site, groups)
     copyfile(HERE / FAVICON_FILENAME, site / FAVICON_FILENAME)
     update_home(site, origin)
@@ -590,7 +620,7 @@ def build(site):
     ET.ElementTree(entries).write(site / 'sitemap.xml', encoding='utf-8', xml_declaration=True)
     (site / 'robots.txt').write_text(f'User-agent: *\nDisallow:\n\nSitemap: {origin}/sitemap.xml\n', encoding='utf-8')
     (site / 'assets' / 'dictionary-pages.css').write_bytes((HERE / 'style.css').read_bytes())
-    print(f'{len(groups):,} word pages, one blog article, {len(urls):,} sitemap URLs, {redirects} browse redirects. '
+    print(f'{len(groups):,} word pages, one blog article, {len(urls):,} sitemap URLs. '
           f'{skipped} records without a published definition omitted.')
 
 

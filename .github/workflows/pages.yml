@@ -31,8 +31,8 @@ jobs:
           test -s site/data/heads.js
           test -s site/data/forms.js
           test "$(find site/sounds -name '*.mp3' | wc -l)" -eq 2529
-          test "$(find site -maxdepth 1 -name 'Lesson-0?-Course.html' | wc -l)" -eq 4
-          test "$(find site/Lesson-0?-Audio -name '*.webm' | wc -l)" -eq 923
+          test "$(find site -maxdepth 1 -name 'Lesson-??-Course.html' | wc -l)" -eq 16
+          test "$(find site/Lesson-??-Audio -name '*.webm' | wc -l)" -eq 3731
       - name: Prefer R2 with same-site audio fallback
         run: python3 seo/lesson_audio.py site
       - name: Generate dictionary pages and sitemap
