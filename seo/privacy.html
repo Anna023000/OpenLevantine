@@ -1,0 +1,23 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Privacy · OpenLevantine</title>
+<style>body{max-width:650px;margin:7vh auto;padding:1.3rem;background:#fbf8f3;color:#38262a;font:17px/1.62 system-ui}a,h1{color:#802b41}button{font:inherit;border:1px solid #802b41;border-radius:8px;background:white;color:#802b41;padding:8px 14px;cursor:pointer;margin:4px}#status{font-weight:bold}section{background:white;padding:16px;border:1px solid #eaded2;border-radius:12px}</style>
+<a href="/">OpenLevantine</a><h1>Privacy &amp; usage statistics</h1>
+<section><p id="status" aria-live="polite">Checking your browser settings…</p>
+<button id="off">Exclude this browser</button><button id="on">Allow aggregate counts</button>
+<p>Applies to this browser profile on this device. Refresh other open tabs after changing this setting. Clearing site data removes your preference.</p></section>
+<p>We count searches by estimated language and whether a result was found, public dictionary entry IDs, pronunciation plays, video progress and lesson activity. We use these counts to improve the dictionary and learning tools.</p>
+<p>Our usage database stores daily totals for up to 180 days. It has no user IDs, IP addresses, search text, pasted articles or individual browsing histories. We do not use tracking cookies or fingerprinting. The exclusion setting is stored locally. Global Privacy Control and Do Not Track turn off the counters.</p>
+<p>We also use <a href="https://developers.cloudflare.com/web-analytics/">Cloudflare Web Analytics</a> for traffic and speed. The setting above disables both analytics scripts. Cloudflare and GitHub process network requests to deliver this site. Embedded YouTube videos use a separate service and are outside this setting.</p>
+<script>
+const key='ol.stats.off',statusLine=document.getElementById('status');
+function update(mode){
+ try{
+ if(mode==='off')localStorage.setItem(key,'1');
+ if(mode==='on'){localStorage.removeItem(key);sessionStorage.removeItem('ol.test')}
+ const blocked=localStorage.getItem(key)==='1'||sessionStorage.getItem('ol.test')==='1'||navigator.globalPrivacyControl||navigator.doNotTrack==='1'||navigator.webdriver;
+ statusLine.textContent=blocked?'Excluded · This browser does not send usage statistics.':'Aggregate counts are enabled in this browser.';
+ }catch{statusLine.textContent='Storage unavailable. Counters are off.'}
+}
+update(location.hash==='#off'?'off':'');
+if(location.hash)history.replaceState(null,'',location.pathname);
+for(const action of ['on','off'])document.getElementById(action).onclick=()=>update(action);
+</script></html>

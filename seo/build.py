@@ -23,8 +23,8 @@ SITE_DESC = 'Free Palestinian Arabic dictionary with over 18,000 entries from op
 FAVICON_FILENAME = 'favicon.png'
 FAVICON_LINK = f'<link rel="icon" type="image/png" sizes="96x96" href="/{FAVICON_FILENAME}">'
 WEB_ANALYTICS = (
-    '<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" '
-    'data-cf-beacon=\'{"token":"3465a4f98d2042388951c1a551d1b1fa"}\'></script>'
+    '<script defer src="/assets/usage.js" '
+    'data-beacon=\'{"token":"3465a4f98d2042388951c1a551d1b1fa"}\'></script>'
 )
 
 
@@ -32,6 +32,9 @@ def with_web_analytics(html):
     body, closing_tag, tail = html.rpartition('</body>')
     if not closing_tag:
         raise ValueError('Cannot add Web Analytics without a closing body tag.')
+    notice = '<a href="/privacy.html">Privacy</a>'
+    if '</footer>' in body:
+        body = body.replace('</footer>', ' ' + notice + '</footer>', 1) if '<div class="wrap ft">' not in body else body.replace('<span>OpenLevantine</span>', '<span>OpenLevantine</span>' + notice, 1)
     return body + WEB_ANALYTICS + '\n' + closing_tag + tail
 
 
@@ -554,6 +557,8 @@ def update_home(site, origin):
     replace(r'<title>[^<]*</title>', f'<title>{escape(SITE_TITLE)}</title>')
     replace(r'<meta name="description" content="[^"]*">', f'<meta name="description" content="{escape(SITE_DESC)}">')
     replace(r'<link rel="icon" href="[^"]+">', FAVICON_LINK)
+    replace(r"if\(a==='replay'\)return jumpWatch\(displayed\);",
+            "if(a==='replay'){window.olReplay?.();return jumpWatch(displayed);}")
     # Keep the same title once the interactive router renders the landing page.
     title = json.dumps(SITE_TITLE, ensure_ascii=False)
     replace(r"document\.title='OpenLevantine · '\+\(route==='dictionary'\?'Levantine Arabic Dictionary':route==='watch'\?'Watch':'Read'\);",
@@ -585,6 +590,14 @@ def build(site):
     if domain != 'openlevantine.org':
         raise ValueError('Unexpected canonical domain.')
     origin = f'https://{domain}'
+    copyfile(HERE / 'usage.js', site / 'assets/usage.js')
+    copyfile(HERE / 'privacy.html', site / 'privacy.html')
+    for course in site.glob('Lesson-??-Course.html'):
+        raw = course.read_text(encoding='utf-8')
+        if 'id="audio"' not in raw or '</body>' not in raw:
+            raise ValueError(f'Review lesson counter integration for {course.name}')
+        raw = raw.replace('</body>', '<p style="text-align:center"><a href="/privacy.html">Privacy</a></p></body>')
+        course.write_text(with_web_analytics(raw), encoding='utf-8')
     groups, roots, skipped = groups_from_site(site)
     post, = json.loads((HERE / 'blog.json').read_text(encoding='utf-8'))
     sounds = {path.name for path in (site / 'sounds').glob('*.mp3')}
