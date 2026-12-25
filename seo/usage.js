@@ -42,19 +42,43 @@ if(course){
  const id=String(+course[1]),audio=document.getElementById('audio');
  count('lesson_open',id);
  if(!audio)return;
- let first=true,armed=false,section=null,finished=false;
- const seen=new Set(),last=[...document.querySelectorAll('section.chapter')].pop();
+ // Keep only chapter indexes and a completion flag in this tab. Never send clip IDs.
+ const chapters=[...document.querySelectorAll('section.chapter')].filter(c=>c.querySelector('button[data-clip]'));
+ const last=chapters.length-1,key='ol.dli.v2.'+id;
+ let state={};
+ try{state=JSON.parse(sessionStorage.getItem(key))||{}}catch{}
+ const seen=new Set(Array.isArray(state.seen)?state.seen.filter(i=>Number.isInteger(i)&&i>=0&&i<=last):[]);
+ let finished=!!state.finished,pending=null,main=false;
+ function save(){
+  try{sessionStorage.setItem(key,JSON.stringify({seen:[...seen],finished}))}catch{}
+ }
  document.addEventListener('click',e=>{
   const b=e.target.closest('button[data-clip]');if(!b||!e.isTrusted)return;
-  armed=true;section=b.closest('section.chapter')
+  pending={index:chapters.indexOf(b.closest('section.chapter')),clip:b.dataset.clip}
  },true);
+ audio.addEventListener('emptied',()=>{main=false});
  audio.addEventListener('playing',()=>{
-  if(!armed)return;armed=false;
-  if(first){first=false;count('lesson_start',id)}
+  if(!pending||disabled())return;
+  const {index,clip}=pending;pending=null;
+  main=index>=0&&index===last&&clip==='vocabulary-all';
+  if(!seen.size)count('lesson_start',id);
   count('lesson_audio',id);
-  if(section&&!seen.has(section)){seen.add(section);count('lesson_frame',id)}
+  if(index<0||seen.has(index))return;
+  seen.add(index);save();count('lesson_frame',id);
+  for(const p of [50,75,90]){
+   if(seen.size===Math.ceil(chapters.length*p/100))count('lesson_'+p,id)
+  }
  });
- audio.addEventListener('ended',()=>{if(!finished&&section&&section===last){finished=true;count('lesson_end',id)}});
+ audio.addEventListener('ended',()=>{
+  if(disabled()||finished||!main||seen.size*10<chapters.length*9)return;
+  // Media played ranges exclude skipped gaps and merge repeated passages.
+  const {played,duration}=audio;
+  if(!Number.isFinite(duration)||duration<=0)return;
+  let seconds=0;
+  for(let i=0;i<played.length;i++)seconds+=played.end(i)-played.start(i);
+  if(seconds<duration*.98)return;
+  finished=true;save();count('lesson_complete',id)
+ });
  return
 }
 if(!document.querySelector('#main')||typeof findWords!=='function'||location.pathname.startsWith('/blog/'))return;
