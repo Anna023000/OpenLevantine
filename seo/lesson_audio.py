@@ -107,7 +107,7 @@ def prepare(page):
 
     for key in keys:
         rel = audio[key]['src']
-        assert re.fullmatch(r'Lesson-(?:0[1-9]|1[0-6])-Audio/[\w-]+\.webm', rel)
+        assert re.fullmatch(r'Lesson-(?:0[1-9]|[1-3][0-9]|4[0-8])-Audio/[\w-]+\.webm', rel)
         f = page.parent / rel
         if f.stat().st_size > 65536:
             continue
@@ -136,5 +136,5 @@ def prepare(page):
 
 
 if __name__ == '__main__':
-    for n in range(1, 17):
+    for n in range(1, 49):
         prepare(Path(sys.argv[1]) / f'Lesson-{n:02}-Course.html')
