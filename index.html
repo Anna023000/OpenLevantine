@@ -1394,7 +1394,7 @@ if(seq!==session)return;
 ready=true;syncBar();clearTimeout(loadTimeout);$('#feedback').textContent='';
 if(playSpeed!==1)e.target.setPlaybackRate(playSpeed);
 if(displayed>0)jumpWatch(displayed,false);
-clock=setInterval(syncClock,75);
+clock=setInterval(syncClock,phoneWatch()?20:75);
 },
 onStateChange:e=>{
 if(seq!==session)return;
