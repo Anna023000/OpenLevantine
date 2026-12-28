@@ -99,8 +99,13 @@ html:has(.watchLive),body:has(.watchLive){overflow:hidden;overscroll-behavior:no
  .watchLive{position:relative;margin-top:6px;width:94%}
  .watchLive .watchTop{position:relative;z-index:6}
  .watchLive #watchFold[aria-expanded=true]{background:var(--blue);color:white;width:38px;padding:0}
- #watchHint{position:absolute;right:1px;bottom:calc(100% + 6px);padding:9px 13px;background:#88142b;color:white;font:600 14px/18px system-ui;border-radius:9px;box-shadow:0 3px 10px #40122033;white-space:nowrap}
+ #watchHint{position:absolute;right:1px;bottom:calc(100% + 6px);display:flex;align-items:center;padding:0 0 0 10px;background:#88142b;color:white;font:600 clamp(12px,3.5vw,14px)/18px system-ui;border-radius:9px;box-shadow:0 3px 10px #40122033;white-space:nowrap}
  #watchHint:after{content:"";position:absolute;top:99%;right:16px;border:7px solid transparent;border-top-color:#88142b}
+ #watchHint button{flex:none;white-space:nowrap;height:38px;padding:0 5px;color:inherit;font:inherit;background:none}
+ #watchHint button:first-child{margin-left:4px;text-decoration:underline;text-underline-offset:3px;font-weight:450}
+ #watchHint button:last-child{width:32px;font-size:20px}
+ .compactWatch #watchHint{width:max-content;max-width:calc(94vw - 52px);white-space:normal;line-height:16px;right:calc(100% + 8px);bottom:auto;top:0}
+ .compactWatch #watchHint:after{right:auto;left:100%;top:12px;border-color:transparent transparent transparent #88142b}
  .compactWatch .watchTop{position:absolute;top:3px;right:3px;background:transparent}
  .compactWatch .watchGrid{margin-top:0}
  .compactWatch #watchFold{width:38px;height:38px;background:#22161abd;color:white;border:1px solid #ffffff70;border-radius:50%;padding:0}
@@ -1202,6 +1207,7 @@ if(!catalog){loadWatchData();return}
 readSelection();
 const show=activeShow(),season=activeSeason(),ep=activeEpisode(),hasText=ep.cues.length>0;
 const video='https://www.youtube.com/watch?v='+ep.video;
+const entering=!$('#watchFold');
 const start=positions.get(ep.video)||0;
 const music=show.kind==='music';
 const episodeLabel=e=>music?'\u2067'+e.title+'\u2069 · '+e.transliteration:
@@ -1226,11 +1232,12 @@ menu('episode',music?'Song title':'Episode',season.episodes.map(episodeLabel),ep
 '<p id="cueMessage"></p><section id="wordUnder" aria-label="Word definition" tabindex="0" hidden></section></div></div></section>';
 setWatchMenus(watchCollapsed);
 const fold=$('#watchFold');
- if(!watchCollapsed&&phoneWatch()&&!getPref('watchHint','')){
-  savePref('watchHint','1');
-  fold.insertAdjacentHTML('afterend','<button id="watchHint" type="button" aria-label="Dismiss menu tip">Tap to hide menus　×</button>');
+ if(entering&&phoneWatch()&&!getPref('muteWatchHint','')){
+  const action=watchCollapsed?'show':'hide';
+  fold.insertAdjacentHTML('afterend','<div id="watchHint">Tap to '+action+' menus<button type="button">Don’t show again</button><button type="button" aria-label="Dismiss menu tip">×</button></div>');
   const hint=$('#watchHint');
-  hint.onclick=()=>hint.remove();
+  hint.firstElementChild.onclick=()=>{savePref('muteWatchHint','1');hint.remove()};
+  hint.lastElementChild.onclick=()=>hint.remove();
   setTimeout(()=>hint.remove(),5000);
  }
  fold.onclick=()=>{
