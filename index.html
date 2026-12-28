@@ -92,7 +92,45 @@ html:has(.watchLive),body:has(.watchLive){overflow:hidden;overscroll-behavior:no
 .watchGrid{grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:22px}.watchFilm .bar{gap:6px}}@media(max-width:780px){
 .watchLive{margin-top:16px}.watchGrid{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:6px;margin-top:6px}.watchFilm #screen{height:min(22dvh,51vw)}.watchFilm .bar .watchControl{grid-template-rows:36px auto}.watchFilm .bar :is(button,.bigPlay){height:35px;width:35px}.watchFilm,.watchRead{position:static;width:100%}.watchFilm .bar{gap:8px;padding:9px 0 3px}.watchFilm .playopts{padding:6px 0;gap:13px}.watchFilm .switch{font-size:.86rem}.watchRead{padding-top:9px}#cue .arabtext{font-size:calc(1.67rem * var(--arabic-scale));line-height:1.75}#cue:not(:empty){margin-top:7px}#cueMessage{font-size:.87rem;margin-top:8px}#wordUnder{padding-top:7px;margin-top:10px}.watchMeaning{font-size:1.19rem}.watchExample{padding-left:11px}#underGloss{margin-bottom:0}}@media(max-height:540px) and (min-width:560px){
 .watchGrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);grid-template-rows:minmax(0,1fr);gap:12px;margin-top:5px}.watchFilm #screen{height:auto}.watchFilm .bar,.watchFilm .playopts{padding-block:2px}.watchFilm .bar .watchControl{grid-template-rows:32px auto}.watchFilm .bar :is(button,.bigPlay){width:32px;height:32px}#cue:not(:empty){margin-top:3px}#cue .arabtext{font-size:calc(1.35rem * var(--arabic-scale));line-height:1.4}}@media(max-width:780px) and (max-height:740px) and (orientation:portrait){
-.watchLive{margin-block:4px}.watchChoice select{height:32px}.watchFilm #screen{height:min(16dvh,48vw)}.watchFilm .bar,.watchFilm .playopts{padding-block:2px}.watchRead{padding-top:1px}#cue .arabtext{font-size:calc(1.45rem * var(--arabic-scale));line-height:1.45}#wordUnder{margin-top:4px}.watchLive #feedback:not(:empty){margin:2px 0;padding:2px 5px;font-size:.8rem}}/* /OL-styles */
+.watchLive{margin-block:4px}.watchChoice select{height:32px}.watchFilm #screen{height:min(16dvh,48vw)}.watchFilm .bar,.watchFilm .playopts{padding-block:2px}.watchRead{padding-top:1px}#cue .arabtext{font-size:calc(1.45rem * var(--arabic-scale));line-height:1.45}#wordUnder{margin-top:4px}.watchLive #feedback:not(:empty){margin:2px 0;padding:2px 5px;font-size:.8rem}}
+/* Keep the phone controls inside the existing player and preserve its iframe. */
+@media(pointer:coarse) and (max-width:700px),(pointer:coarse) and (max-height:540px) and (max-width:960px){
+ body:has(.watchLive)>footer,.watchLive .watchControl kbd,.watchLive #watchFold span,.compactWatch #watchSummary{display:none}
+ .watchLive{position:relative;margin-top:6px;width:94%}
+ .watchLive .watchTop{position:relative;z-index:6}
+ .watchLive #watchFold[aria-expanded=true]{background:var(--blue);color:white;width:38px;padding:0}
+ #watchHint{position:absolute;right:1px;bottom:calc(100% + 6px);padding:9px 13px;background:#88142b;color:white;font:600 14px/18px system-ui;border-radius:9px;box-shadow:0 3px 10px #40122033;white-space:nowrap}
+ #watchHint:after{content:"";position:absolute;top:99%;right:16px;border:7px solid transparent;border-top-color:#88142b}
+ .compactWatch .watchTop{position:absolute;top:3px;right:3px;background:transparent}
+ .compactWatch .watchGrid{margin-top:0}
+ .compactWatch #watchFold{width:38px;height:38px;background:#22161abd;color:white;border:1px solid #ffffff70;border-radius:50%;padding:0}
+ .watchLive .watchFilm .bar{display:grid;grid-template-columns:1fr 24px 24px 1fr;grid-template-areas:"prev play play next" "again again speed speed";gap:7px 0;align-items:center;padding:7px 0 3px}
+ .watchLive .watchFilm .bar .watchControl{display:contents}
+ .watchLive .watchFilm .bar button{font:650 clamp(14px,4vw,17px)/1 system-ui;border-radius:10px;color:var(--blue);width:auto;height:44px;gap:5px;background:var(--pale)}
+ .watchLive .watchFilm .bar [data-act=prev]{grid-area:prev;margin-right:7px}
+ .watchLive .watchFilm .bar [data-act=prev]:after{content:"Previous"}
+ .watchLive .watchFilm .bar [data-act=next]{grid-area:next;margin-left:7px}
+ .watchLive .watchFilm .bar [data-act=next]:before{content:"Next"}
+ .watchLive .watchFilm .bar button.bigPlay{grid-area:play;width:48px;height:48px;border-radius:50%;background:var(--blue);color:white}
+ .watchLive .watchFilm .bar [data-act=replay]{grid-area:again;justify-self:end;margin-right:6px;font-size:14px;height:36px;background:white;border:1px solid var(--line);padding:0 12px;color:var(--ink)}
+ .watchLive .watchFilm .bar [data-act=replay]:after{content:"Replay"}
+ .watchLive .watchFilm .bar #speed{grid-area:speed;justify-self:start;margin:0 0 0 6px;height:36px;width:84px}
+ .watchLive .watchRead{overflow-y:auto}
+ .watchLive .watchFilm .playopts{gap:12px;align-items:center}
+ .watchLive .playopts .switch{font-size:clamp(12px,3.55vw,15px)}
+}
+@media(pointer:coarse) and (max-width:700px) and (min-height:741px){
+ .watchLive .watchFilm #screen{height:min(26dvh,52.875vw)}
+}
+@media(pointer:coarse) and (min-width:560px) and (max-width:960px) and (max-height:540px){
+ .compactWatch .watchTop{right:calc((100% - 12px)/2.1 + 15px)}
+}
+@media(pointer:coarse) and (max-width:700px) and (orientation:portrait) and (max-height:740px){
+ .watchLive .watchFilm #screen{height:min(22dvh,52.875vw)}
+ .compactWatch .watchFilm #screen{height:52.875vw}
+ .watchLive .watchFilm .bar{row-gap:4px;padding-top:4px}
+}
+/* /OL-styles */
 .extras .discord{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:38px;color:#423739;font-size:.95rem;text-decoration:none}
 .extras .discord svg{width:20px;height:20px;fill:currentColor}
 .extras .discord:hover,.extras .discord:focus-visible{color:#5865f2}
@@ -1097,7 +1135,8 @@ e.preventDefault();inspect(e.target.dataset.v);
 }
 /* OL-watch */
 let program=0, seasonIndex=0, episodeIndex=0, displayed=-1, media=null;
-let ready=false, playing=false, loop=false, autoPause=false, playSpeed=1;
+const phoneWatch=()=>window.matchMedia?.('(pointer:coarse) and (max-width:700px), (pointer:coarse) and (max-height:540px) and (max-width:960px)').matches;
+let ready=false, playing=false, loop=false, autoPause=!!phoneWatch(), playSpeed=1;
 let session=0, clock, loadTimeout, held=false, seeking=null, previousMs=null;
 const activeShow=()=>catalog[program];
 const activeSeason=()=>activeShow().seasons[seasonIndex];
@@ -1186,7 +1225,16 @@ menu('episode',music?'Song title':'Episode',season.episodes.map(episodeLabel),ep
 '<div id="cue" role="region" aria-label="Current caption" aria-live="polite" aria-atomic="true"></div>'+
 '<p id="cueMessage"></p><section id="wordUnder" aria-label="Word definition" tabindex="0" hidden></section></div></div></section>';
 setWatchMenus(watchCollapsed);
-$('#watchFold').onclick=()=>{
+const fold=$('#watchFold');
+ if(!watchCollapsed&&phoneWatch()&&!getPref('watchHint','')){
+  savePref('watchHint','1');
+  fold.insertAdjacentHTML('afterend','<button id="watchHint" type="button" aria-label="Dismiss menu tip">Tap to hide menus　×</button>');
+  const hint=$('#watchHint');
+  hint.onclick=()=>hint.remove();
+  setTimeout(()=>hint.remove(),5000);
+ }
+ fold.onclick=()=>{
+  $('#watchHint')?.remove();
 setWatchMenus(!watchCollapsed);
 savePref('watchCollapsed',watchCollapsed?'1':'0');
 };
