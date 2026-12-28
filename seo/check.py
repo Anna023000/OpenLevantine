@@ -76,6 +76,9 @@ def check(site):
         assert not doc.refresh, url
         if path.startswith('/dictionary/') and path != '/dictionary/' and not path.startswith('/dictionary/browse/'):
             assert doc.word_entry and 'entry' in doc.anchors, url
+            html = page.read_text(encoding='utf-8')
+            assert 'entryAppStarting' not in html and 'wordFallback' in html, url
+            assert 'aria-label="Nearby words"' in html.partition('</main>')[2], url
         docs[path] = doc
         paths.add(page.resolve())
     expected = {p.resolve() for p in site.rglob('index.html')}
@@ -125,6 +128,13 @@ def check(site):
     listed = {target for path in edges if path.startswith('/dictionary/browse/') for target in edges[path]}
     unlisted = {path for path, doc in docs.items() if doc.word_entry} - listed
     assert not unlisted, ('missing from letter directory', sorted(unlisted)[:5])
+    assert '/dictionary/' in edges['/']
+    directories = {path for path in docs if path.startswith('/dictionary/browse/')}
+    assert directories <= edges['/dictionary/'], 'Directory pagination requires extra clicks'
+    for path, doc in docs.items():
+        if doc.word_entry:
+            parents = edges[path] & directories
+            assert len(parents) == 1 and path in edges[next(iter(parents))], path
 
     def body(path):
         return (site / path.strip('/') / 'index.html').read_text(encoding='utf-8')

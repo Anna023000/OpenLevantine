@@ -110,11 +110,13 @@ def page(origin, url, title, summary, content):
 '''
 
 
-def word_app(site):
+def word_app(site, groups):
     """Reuse the released dictionary UI at crawlable word URLs."""
     home = (site / 'index.html').read_text(encoding='utf-8')
     body, = re.findall(r'<body>(.*?)</body>', home, re.S)
     css, = re.findall(r'<style>(.*?)</style>', home, re.S)
+    for file in re.findall(r'<link rel="stylesheet" href="(assets/watch-[0-9a-f]+[.]css)">', home):
+        css += (site / file).read_text(encoding='utf-8')
     shell, _, _ = body.partition('<script>')
     scripts = re.findall(r'<script>(.*?)</script>', body, re.S)
     if not scripts or shell.count('<main id="main">') != 1:
@@ -139,6 +141,18 @@ def word_app(site):
     adapt("catch(error){el.innerHTML='<p>Could not load this entry.", "catch(error){if(!el.querySelector('.wordFallback'))el.innerHTML='<p>Could not load this entry.")
     adapt("document.title=route==='dictionary'?", "if(!main.dataset.wordEntries)document.title=route==='dictionary'?")
     adapt("selected=i;document.title=heads[i][0]", "selected=i;if(!main.dataset.wordEntries)document.title=heads[i][0]")
+    # Keep family links on real word URLs after the interactive view replaces the HTML.
+    # Records with no published definition still use the app's search route.
+    published = {head[6] for entries in groups.values() for head, _ in entries}
+    missing = [i for i, h in enumerate(load_data(site, 'heads')) if h[6] not in published]
+    adapt('function wordFamily(i,rt){', """
+function familyHref(i){
+ if(UNLISTED.includes(i))return idHref(i);
+ const key=plain(heads[i][0]).replaceAll(' ','-');
+ return '/dictionary/'+encodeURIComponent(key)+'/#'+encodeURIComponent(heads[i][6]);
+}
+function wordFamily(i,rt){""".replace('UNLISTED', json.dumps(missing)))
+    adapt("""class="relative" href="'+idHref(x)+'""", """class="relative" href="'+esc(familyHref(x))+'""")
     script = """'use strict';
 function initialWordHash(){
  const entries=JSON.parse(document.querySelector('main').dataset.wordEntries);
@@ -148,7 +162,12 @@ function initialWordHash(){
  return '#dictionary?id='+encodeURIComponent((selected||entries[0])[0]);
 }
 """ + script
-    css = css.replace('"assets/', '"/assets/')
+    css = css.replace('"assets/', '"/assets/') + """
+.wordBrowse{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;
+ gap:12px 24px;margin:24px auto;padding:18px 0;border-top:1px solid currentColor;font-size:.94rem}
+.wordBrowse a{color:inherit;text-decoration:underline;text-underline-offset:.22em;overflow-wrap:anywhere}
+.wordBrowse bdi{font-size:1.25em}
+"""
 
     def asset(name, data, extension):
         encoded = data.encode('utf-8')
@@ -160,7 +179,7 @@ function initialWordHash(){
             asset('entry-app', css, 'css'), asset('entry-app', script, 'js'))
 
 
-def interactive_word_page(html, url, entries, app):
+def interactive_word_page(html, url, entries, app, browse):
     shell, css, script = app
     template, _, old_body = html.partition('<body>')
     content, = re.findall(r'<main id="content" class="container">(.*?)</main>', old_body, re.S)
@@ -171,7 +190,8 @@ def interactive_word_page(html, url, entries, app):
     content = (f'<main id="main" {dataset}>'
                '<article class="entry" id="entry">'
                f'<section class="wrap container wordFallback" id="content">{content}</section></article></main>')
-    shell = re.sub(r'<main id="main">.*?</main>', lambda _: content, shell, count=1, flags=re.S)
+    # Keep the directory and neighbours outside the part replaced by renderPage().
+    shell = re.sub(r'<main id="main">.*?</main>', lambda _: content + browse, shell, count=1, flags=re.S)
     css_link = f'<link rel="stylesheet" href="{css}">'
     template = template.replace('<link rel="stylesheet" href="/assets/dictionary-pages.css">',
                                 css_link + '\n<base href="/">', 1)
@@ -190,10 +210,16 @@ def examples(rows):
 PARTICIPLE_ROLES = ('active participle', 'active participle · feminine', 'active participle · plural')
 
 
-def form_tables(tables, inferred, participles):
+def form_tables(tables, inferred, participles, labels=None):
     blocks = []
-    for kind, rows in tables:
+    for number, (kind, rows) in enumerate(tables):
         label = 'Inflection' if kind == 'inflections' else 'Conjugation'
+        if labels:
+            label += ' · ' + escape(labels[0][number])
+        elif kind == 'north-levantine':
+            label += ' · North Levantine'
+        elif kind == 'conjugations' and any(k == 'north-levantine' for k, _ in tables):
+            label += ' · South Levantine'
         lines = []
         for row in rows:
             cells = []
@@ -204,10 +230,10 @@ def form_tables(tables, inferred, participles):
             lines.append('<tr>' + ''.join(cells) + '</tr>')
         blocks.append(f'<details><summary>{label}</summary><div class="table"><table aria-label="{label}">'
                       + ''.join(lines) + '</table></div>')
-    if not tables:
+    if not tables or labels:
         people = {'1sg': 'I', '2msg': 'You (m)', '2fsg': 'You (f)', '3msg': 'He', '3fsg': 'She',
                   '1pl': 'We', '2pl': 'You (pl)', '3pl': 'They'}
-        for record in inferred:
+        for number, record in enumerate(inferred):
             kinds = [kind for kind in ('past', 'present', 'subjunctive', 'imperative') if kind in record]
             if not kinds:
                 continue
@@ -217,7 +243,8 @@ def form_tables(tables, inferred, participles):
                 cells = ''.join(f'<td>{ar(record[kind][person])}</td>' if record[kind].get(person) else '<td>–</td>'
                                 for kind in kinds)
                 lines.append(f'<tr><th scope="row">{label}</th>{cells}</tr>')
-            blocks.append('<details><summary>Conjugation · inferred</summary><p>Predicted from related verb patterns.</p>'
+            suffix = ' · ' + escape(labels[1][number]) if labels else ''
+            blocks.append(f'<details><summary>Conjugation · inferred{suffix}</summary><p>Predicted from related verb patterns.</p>'
                           f'<div class="table"><table aria-label="Inferred conjugation"><tr><th scope="col">Person</th>'
                           + headings + '</tr>' + ''.join(lines) + '</table></div>')
     if participles:
@@ -230,8 +257,8 @@ def form_tables(tables, inferred, participles):
     return ''.join(block + '</details>' for block in blocks)
 
 
-def sources(maknuune, wiktionary, references, audio, participle_table):
-    items = []
+def sources(maknuune, wiktionary, references, audio, participle_table, extra_credit=None):
+    items = [escape(extra_credit)] if extra_credit else []
     if maknuune:
         items.append(credit('https://sites.google.com/nyu.edu/palestine-lexicon/download', 'Maknuune')
                      + ' · © Shahd Dibas and CAMeL Lab, New York University Abu Dhabi · v1.0.1 TSV IDs '
@@ -295,8 +322,14 @@ def render_record(head, record, sounds, roots):
     anchors = ''.join(f'<span id="{escape(ident)}"></span>' for ident in legacy_ids)
     content = [f'<section class="record" id="{escape(record_id)}">{anchors}<h2>{ar(word)}'
                + (f' <span class="pron">{escape(roman(pron))}</span>' if pron else '') + '</h2>']
+    for spelling, reading, note in (head[9] if len(head)>9 else []):
+        suffix = f' ({escape(note)})' if note else ''
+        content.append(f'<p class="muted">{ar(spelling)} {escape(roman(reading))}{suffix}</p>')
     if len(record) > 13 and record[13]:
         content.append(f'<p class="muted">Also written as {ar(record[13])}</p>')
+    if len(record) > 16 and record[16]:
+        variant, reading, region = record[16]
+        content.append(f'<p class="muted">{ar(variant)} {escape(roman(reading))} ({escape(region)})</p>')
     attributes = [pos, *genders]
     content.append('<p class="muted">' + escape(' · '.join(filter(None, attributes)))
                    + (f' · Root {ar(root.replace(".", " "))}' if root else '') + '</p>')
@@ -316,7 +349,7 @@ def render_record(head, record, sounds, roots):
         content.append('<details><summary>Word forms</summary><ul class="forms">' + ''.join(
             f'<li>{form_link(a, target)} {escape(roman(t))} <span class="muted">{escape(" · ".join(filter(None, [role, region, "inferred" if derived else "", gloss])))}</span></li>'
             for a, t, role, region, derived, gloss, target in shapes) + '</ul></details>')
-    content.append(form_tables(tables, inferred, participle_table))
+    content.append(form_tables(tables, inferred, participle_table, record[17] if len(record)>17 else None))
     phrases = [(gloss, phrase, rows) for gloss, phrase, rows in definitions if phrase and gloss.strip()]
     if phrases:
         items = ''.join(f'<li><strong>{ar(phrase)}</strong> <span class="pron">{escape(readings.get(phrase, ""))}</span>'
@@ -326,7 +359,7 @@ def render_record(head, record, sounds, roots):
     if family:
         content.append('<h3>Word family</h3><ul class="inline">' + ''.join(
             f'<li>{link(word_url(key), ar(key.replace("-", " ")))}</li>' for key in family) + '</ul>')
-    content.append(sources(maknuune, wiki, refs, audio, participle_source))
+    content.append(sources(maknuune, wiki, refs, audio, participle_source, record[15] if len(record)>15 else None))
     content.append(f'<p>{link("/#dictionary?id=" + quote(record_id, safe=""), "Open in interactive dictionary")}</p></section>')
     return '\n'.join(content)
 
@@ -382,6 +415,8 @@ def redirect_merged_words(site, groups):
     for key, entries in groups.items():
         for head, record in entries:
             aliases = [old.split('#', 1)[0] for old in head[7] if '#' in old]
+            if len(head)>9:
+                aliases.extend(row[0] for row in head[9])
             if head[7] and len(record) > 13 and record[13]:
                 # The former spelling had its own page only for the merged sense.
                 aliases.append(record[13])
@@ -409,32 +444,49 @@ def index_pages(write, groups):
     headings = [(letter, ar(letter)) for letter in ALPHABET if letter in buckets]
     if 'other' in buckets:
         headings.append(('other', 'Other spellings'))
-    links = ''.join(f'<li>{link("/dictionary/browse/" + quote(letter) + "/", label)} '
-                    f'<small>{len(buckets[letter]):,}</small></li>' for letter, label in headings)
-    write('/dictionary/', 'Browse the Levantine Arabic Dictionary',
-          'Browse Levantine Arabic dictionary headwords and phrases by Arabic letter.',
-          '<h1>Browse the Levantine Arabic Dictionary</h1>'
-          '<p>Select a letter to find words and phrases. You can also '
-          '<a href="/">search by English meaning, Arabic spelling or transliteration</a>.</p>'
-          f'<ul class="letters">{links}</ul>')
+    links, ranges, navigation = [], [], {}
     page_size = 180
     for letter, label in headings:
         keys = buckets[letter]
         base = '/dictionary/browse/' + quote(letter) + '/'
         letter_title = 'Other spellings' if letter == 'other' else f'Words starting with {letter}'
         count = (len(keys) + page_size - 1) // page_size
+        links.append(f'<li>{link(base, label)} <small>{len(keys):,}</small></li>')
+        intervals = []
         for n in range(1, count + 1):
             url = base if n == 1 else f'{base}{n}/'
             pages = ' '.join(f'<span aria-current="page">{i}</span>' if i == n
                              else link(base if i == 1 else f'{base}{i}/', str(i)) for i in range(1, count + 1))
-            items = ''.join(f'<li>{link(word_url(k), ar(plain(groups[k][0][0][0])))}</li>'
-                            for k in keys[(n - 1) * page_size:n * page_size])
+            start = (n - 1) * page_size
+            batch = keys[start:start + page_size]
+            span = ar(batch[0].replace('-', ' '))
+            if len(batch) > 1:
+                span += ' – ' + ar(batch[-1].replace('-', ' '))
+            intervals.append(f'<li>{link(url, span)}</li>')
+            items = ''.join(f'<li>{link(word_url(k), ar(plain(groups[k][0][0][0])))}</li>' for k in batch)
+            for i, key in enumerate(batch, start):
+                parts = [link(url, 'Browse ' + label + (f' · {n}' if count > 1 else ''))]
+                for j, direction in ((i-1, 'Previous'), (i+1, 'Next')):
+                    if 0 <= j < len(keys):
+                        parts.append(link(word_url(keys[j]), direction + ' ' + ar(groups[keys[j]][0][0][0])))
+                navigation[key] = ('<div class="wrap wordBrowse" role="navigation" aria-label="Nearby words">'
+                                   + ''.join(parts) + '</div>')
             title = letter_title + (f' · Page {n}' if count > 1 else '')
             heading = label if letter == 'other' else f'Words starting with {label}'
             paging = f'<nav class="pages" aria-label="Word-list pages">{pages}</nav>' if count > 1 else ''
             write(url, title, f'{title} in the OpenLevantine dictionary.',
                   '<p class="breadcrumb"><a href="/dictionary/">Browse dictionary</a></p>'
                   f'<h1>{heading}</h1><ul class="word-list">{items}</ul>{paging}')
+        if count > 1:
+            ranges.append(f'<h3>{label}</h3><ul class="word-list">{"".join(intervals)}</ul>')
+    write('/dictionary/', 'Browse the Levantine Arabic Dictionary',
+          'Browse Levantine Arabic dictionary headwords and phrases by Arabic letter.',
+          '<h1>Browse the Levantine Arabic Dictionary</h1>'
+          '<p>Select a letter to find words and phrases. You can also '
+          '<a href="/">search by English meaning, Arabic spelling or transliteration</a>.</p>'
+          f'<ul class="letters">{"".join(links)}</ul>'
+          '<h2>Browse by word range</h2>' + ''.join(ranges))
+    return navigation
 
 
 def blog_article(post):
@@ -602,28 +654,29 @@ def build(site):
     post, = json.loads((HERE / 'blog.json').read_text(encoding='utf-8'))
     sounds = {path.name for path in (site / 'sounds').glob('*.mp3')}
     urls = ['/']
-    def write(url, title, summary, content, *, entries=None):
+    def write(url, title, summary, content, *, entries=None, browse=''):
         out = site / unquote(url).strip('/') / 'index.html'
         out.parent.mkdir(parents=True, exist_ok=True)
         html = page(origin, url, title, summary, content)
         if entries is not None:
-            html = interactive_word_page(html, url, entries, app)
+            html = interactive_word_page(html, url, entries, app, browse)
         with out.open('x', encoding='utf-8') as handle:
             handle.write(with_web_analytics(html))
         urls.append(url)
-    index_pages(write, groups)
+    navigation = index_pages(write, groups)
     (site / 'dictionary/browse/index.html').write_text(
         '<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0; url=/dictionary/">'
         '<title>Browse dictionary</title><a href="/dictionary/">Browse dictionary</a>', encoding='utf-8')
     redirect_merged_words(site, groups)
     copyfile(HERE / FAVICON_FILENAME, site / FAVICON_FILENAME)
     update_home(site, origin)
-    app = word_app(site)
+    app = word_app(site, groups)
     urls.extend(('/blog/', write_blog(site, origin, post)))
     home = site / 'index.html'
     home.write_text(with_web_analytics(home.read_text(encoding='utf-8')), encoding='utf-8')
     for key, entries in sorted(groups.items()):
-        write(word_url(key), *render_word(plain(entries[0][0][0]), entries, sounds, roots), entries=entries)
+        write(word_url(key), *render_word(plain(entries[0][0][0]), entries, sounds, roots),
+              entries=entries, browse=navigation[key])
     if len(urls) > 50_000:
         raise ValueError('Split the sitemap before exceeding 50,000 URLs.')
     entries = ET.Element('urlset', xmlns='http://www.sitemaps.org/schemas/sitemap/0.9')
