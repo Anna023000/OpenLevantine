@@ -1136,7 +1136,7 @@ e.preventDefault();inspect(e.target.dataset.v);
 /* OL-watch */
 let program=0, seasonIndex=0, episodeIndex=0, displayed=-1, media=null;
 const phoneWatch=()=>window.matchMedia?.('(pointer:coarse) and (max-width:700px), (pointer:coarse) and (max-height:540px) and (max-width:960px)').matches;
-let ready=false, playing=false, loop=false, autoPause=!!phoneWatch(), playSpeed=1;
+let ready=false, playing=false, loop=false, autoPause=true, playSpeed=1;
 let session=0, clock, loadTimeout, held=false, seeking=null, previousMs=null;
 const activeShow=()=>catalog[program];
 const activeSeason=()=>activeShow().seasons[seasonIndex];
@@ -1394,7 +1394,7 @@ if(seq!==session)return;
 ready=true;syncBar();clearTimeout(loadTimeout);$('#feedback').textContent='';
 if(playSpeed!==1)e.target.setPlaybackRate(playSpeed);
 if(displayed>0)jumpWatch(displayed,false);
-clock=setInterval(syncClock,phoneWatch()?20:75);
+clock=setInterval(syncClock,20);
 },
 onStateChange:e=>{
 if(seq!==session)return;
