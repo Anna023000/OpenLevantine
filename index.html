@@ -47,9 +47,22 @@ mask-image:linear-gradient(90deg,#000 7%,rgba(0,0,0,.52) 34%,rgba(0,0,0,.52) 66%
 #entry{--rail:165px;--gutter:25px}.tocLinks button{font-size:.89rem;padding-left:11px}}@media(max-width:780px){
 #entry{margin-top:12px}#entry .crumbs{margin:0 0 8px}.entryLayout{display:block}.entryToc{top:0;z-index:3;max-height:none;overflow:visible;background:white;padding:0;margin:0 0 11px}.tocLabel{display:none}.tocMenu{display:flex;width:100%;min-height:44px;gap:8px;border-block:1px solid var(--line);font-weight:600;color:var(--blue);font-size:.92rem}.tocMenu[aria-expanded=true] svg:last-child{transform:rotate(180deg)}.tocCurrent{margin-left:auto;color:var(--muted);font-weight:400;font-size:.84rem;max-width:49%;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}.tocMenu[aria-expanded=false]+.tocLinks{display:none}.tocLinks{position:absolute;inset:100% 0 auto;max-height:min(58dvh,420px);overscroll-behavior:contain;background:white;overflow:auto;box-shadow:0 7px 20px #40171c1a;border-radius:0 0 10px 10px}.tocLinks button{min-height:44px;padding-inline:15px;font-size:.97rem}.tocLinks button[aria-current]{background:var(--pale)}.entryBlock{scroll-margin-top:58px}#entry .heroWord .ar{font-size:calc(2.55rem * var(--arabic-scale))}#entry .phon{font-size:1.35rem}#entry .entryPhoto{margin-top:6px;margin-bottom:12px}#entry .meta{margin:4px 0 10px}}
 @media(max-width:520px){header .head nav:has(a:nth-child(5)){width:100%;justify-content:space-between;gap:4px;font-size:clamp(.8rem,4vw,1rem)}}
+.homeNote{position:relative;margin:0 auto 22px;max-width:650px;padding:10px 12px;border:1px solid #e7cbc6;border-radius:10px;background:#fffbf9;text-align:center;color:var(--muted);font-size:14px;line-height:1.6}
+.homeNote button{position:absolute;top:-16px;right:-14px;width:36px;height:36px;display:grid;place-items:center;padding:0;background:none;border:0;color:#82454a}
+.homeNote button span{display:block;width:24px;height:24px;border-radius:50%;border:1px solid #e7cbc6;background:white;font:18px/22px sans-serif}
+.homeNote button:hover span{background:#faeae8}
+.homeNote .shortUpdate{display:none}
+@media(max-width:540px){
+ .homeNote{padding:9px 6px;font-size:clamp(12px,3.72vw,14px)}
+ .homeNote .fullUpdate{display:none}
+ .homeNote .shortUpdate{display:inline}
+}
+#feed:has(>.homeNote){margin-top:22px}
+.homeNote b,.homeNote a{color:var(--blue);font-weight:600}
+.homeNote a{text-decoration:underline;text-underline-offset:2px;overflow-wrap:anywhere}
 .studyHome{display:grid;grid-template-columns:1.1fr 1fr;gap:30px 36px;padding-bottom:38px;margin-bottom:38px;border-bottom:1px solid var(--line)}
 .studyHome section{min-width:0;display:flex;flex-direction:column}
-.studyHome section:first-child{grid-column:1/-1}
+.studyHome>section:first-child{grid-column:1/-1}
 .studyHome h2{display:flex;align-items:center;justify-content:space-between;font:700 1.65rem/1.3 var(--serif);margin:0 0 14px;color:var(--ink)}
 .studyHome .guide{margin:-7px 0 15px;font-size:.96rem;line-height:1.5;color:var(--muted)}
 .studyHome h2 a,.lunch strong{font:600 .9rem/1.5 -apple-system,BlinkMacSystemFont,Arial,sans-serif;color:var(--blue)}
@@ -613,6 +626,9 @@ return '<span>'+forms.map(f=>'<a href="'+findHref(f)+'">'+f+'</a>').join(' / ')+
 }).join('')+'</div></details></div></section>'
 }
 
+const homeNoteKey='ol.homeNote.2026-12-30';
+let homeNoteClosed=false;
+try{homeNoteClosed=sessionStorage.getItem(homeNoteKey)==='1'}catch{}
 function studyHome(){
  const episodes=[{"number": 1, "title": "سامحتك سامحتك", "video": "TQZupDy_K1E"}, {"number": 2, "title": "ابو سند والقرار الصحيح", "video": "4uCvPTHT-do"}, {"number": 1, "title": "قديش كان في ناس", "video": "ASoNr0NBFBE"}, {"number": 3, "title": "أنا لحبيبي", "video": "ndf8YdvSn9I"}];
  const watch=episodes.map(({video,number,title},index)=>
@@ -623,7 +639,10 @@ function studyHome(){
   '<a href="Lesson-0'+(i+1)+'-Course.html"><b>0'+(i+1)+'</b>'+title+'<span aria-hidden="true">→</span></a>').join('');
  const reading=readIndex===-1?'Your text':readingExample.title;
  const preview=readIndex===-1?'Continue reading your own text':currentReadText().split('\n')[0];
- return '<div class="studyHome"><section><h2>Watch<a href="#watch">More to watch →</a></h2><p class="guide">Watch one line at a time. Tap an underlined word to look it up.</p><div class="reel">'+watch+'</div></section>'+
+ return (homeNoteClosed?'':'<div class="homeNote"><div><b>12.30<span class="fullUpdate"> update</span></b> · <span class="fullUpdate">Testing a fix for the audio pause delay on iOS.</span><span class="shortUpdate">Testing a fix for iOS audio pause lag.</span></div>'+
+  '<div>Suggestions? Email me at <br class="shortUpdate"><a href="mailto:xiaotongc450@gmail.com">xiaotongc450@gmail.com</a> or <span class="fullUpdate">reach me on </span><a href="https://discord.gg/q3HcCR2aw7" target="_blank" rel="noopener noreferrer">Discord</a>.</div>'+
+  '<button type="button" aria-label="Dismiss update"><span aria-hidden="true">×</span></button></div>')+
+  '<div class="studyHome"><section><h2>Watch<a href="#watch">More to watch →</a></h2><p class="guide">Watch one line at a time. Tap an underlined word to look it up.</p><div class="reel">'+watch+'</div></section>'+
   '<section><h2>Read</h2><p class="guide">Paste any Arabic text and tap words to look them up.</p><a class="lunch" href="#read"><b>'+esc(reading)+'</b><span class="ar" dir="auto" lang="'+(readIndex===-1?'en':'ar')+'" >'+esc(Array.from(preview).slice(0,65).join(''))+(preview.length>65?'…':'')+'</span>'+
   '<footer>'+(readIndex===-1?'':'CultureTalk · CC BY-NC-SA 4.0')+'<strong>Start reading →</strong></footer></a></section>'+
   '<section><h2>Lessons<a href="Lesson-01-Course.html#introduction">Introduction →</a></h2><p class="guide">DLI Syrian Arabic · 48 lessons with native-speaker audio.</p><div class="courses">'+lessons+'</div></section></div>'
@@ -759,7 +778,14 @@ listingTitle=topic[0];listing=topic[4].map(studyRef)
 }else if(alphabet.includes(letter)){
 listingTitle='Words beginning with '+letter;
 listing=byLetter.get(letter).slice().sort((x,y)=>arabicOrder.compare(searchData[x.i][0],searchData[y.i][0]))
-}else{$('#feed').innerHTML=studyHome()+feature();return}
+}else{$('#feed').innerHTML=studyHome()+feature();
+ const dismiss=$('.homeNote button');
+ if(dismiss)dismiss.onclick=()=>{
+  homeNoteClosed=true;
+  try{sessionStorage.setItem(homeNoteKey,'1')}catch{}
+  dismiss.closest('.homeNote').remove();
+ };
+ return}
 selected=listing[0]?.i??-1;
 document.title=(query||listingTitle)+' · OpenLevantine';
 $('#feed').innerHTML='<section class="matchesList">'+(!query?'<a class="backToHome" href="#dictionary">Back to dictionary</a>':'')+
@@ -1166,6 +1192,7 @@ fold.title=label+' · Navigation and episodes';
 fold.innerHTML=icon('down',18)+'<span>'+label+'</span>';
 }
 function closeStudy(){
+ olMuted=false;
 cancelWatchSave();
 wordRequest++;watchSource=null;
 $('header').hidden=false;
@@ -1329,17 +1356,31 @@ $('.watchFilm [data-act="replay"]').disabled=!ready||!hasCues||!!watchSaving;
 $$('.watchLive .playopts input').forEach(el=>el.disabled=!hasCues||!ready);
 }
 function now(){return ready?Math.round((media.getCurrentTime()||0)*1000):0}
-function pauseWatch(){if(ready)media.pauseVideo();playing=false;syncBar()}
+let olMuted=false;
+function olUnmute(){
+ if(olMuted){media.unMute();olMuted=false}
+}
+function pauseWatch(){
+ if(ready){
+  if(playing&&phoneWatch()&&!media.isMuted()){
+   olMuted=true;media.mute()
+  }
+  media.pauseVideo()
+ }
+ playing=false;syncBar()
+}
 function jumpWatch(index,play=true){
 const c=captionList()[index];if(!c)return;
 held=false;renderCue(index);stopSound();
 positions.set(activeEpisode().video,index);
 if(!ready)return;
 previousMs=null;seeking={at:c[0],before:Math.min(c[1],c[0]+550),until:performance.now()+2300};
-media.seekTo(c[0]/1000,true);
+if(play)olUnmute();
+ media.seekTo(c[0]/1000,true);
 if(play)media.playVideo();
 }
 function resumeWatch(){
+ olUnmute();
 if(!ready)return;
 stopSound();
 if(held){
@@ -1391,7 +1432,8 @@ screen.innerHTML='<p>Use OpenLevantine.command or the Mac app for synchronized p
 return;
 }
 const params=new URLSearchParams({enablejsapi:'1',origin:location.origin,playsinline:'1',rel:'0'});
-if(start)params.set('start',String(Math.floor(ep.cues[start][0]/1000)));
+if(phoneWatch())params.set('controls','0');
+ if(start)params.set('start',String(Math.floor(ep.cues[start][0]/1000)));
 screen.innerHTML='<iframe id="yt" title="'+esc(activeShow().name+' · '+ep.title)+'" src="'+embedHost+'/embed/'+ep.video+'?'+esc(params.toString())+'" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>';
 function connect(){
 if(seq!==session||media)return;
@@ -1405,7 +1447,7 @@ clock=setInterval(syncClock,20);
 },
 onStateChange:e=>{
 if(seq!==session)return;
-if(e.data===1){playing=true;held=false;stopSound();syncClock()}
+if(e.data===1){olUnmute();playing=true;held=false;stopSound();syncClock()}
 if([0,2,5].includes(e.data)){playing=false;if(e.data===0)held=false}
 syncBar()
 },
