@@ -1012,7 +1012,13 @@ const words=Array.from(line[0].matchAll(/[ء-يً-ٰٟٱ]+/gu)), phrases=new Map
 const spans=new Map();
 for(const [word,id] of Object.entries(linkedPhrases)){
 const i=byId(id);
-if(i!==undefined)spans.set(line[0].indexOf(word),{word,i});
+if(i===undefined)continue;
+if(route==='watch'&&activeSeason().reviewedLookupOnly){
+for(const match of words){
+const end=match.index+word.length;
+if(line[0].startsWith(word,match.index)&&!/[ء-يً-ٰٟٱ]/u.test(line[0][end]||''))spans.set(match.index,{word,i});
+}
+}else spans.set(line[0].indexOf(word),{word,i});
 }
 if(!line[3])for(let j=0;j<words.length;j++){
 for(let end=Math.min(j+5,words.length)-1;end>j;end--){
@@ -1237,17 +1243,21 @@ const video='https://www.youtube.com/watch?v='+ep.video;
 const entering=!$('#watchFold');
 const start=positions.get(ep.video)||0;
 const music=show.kind==='music';
+const episodePosition=e=>e.label||'Episode '+e.number;
 const episodeLabel=e=>music?'\u2067'+e.title+'\u2069 · '+e.transliteration:
-'Episode '+e.number+'  ·  \u2067'+e.title+'\u2069'+(e.cues.length?'':'  ·  Video only');
-document.title='OpenLevantine · Watch · '+(music?season.artist+' · '+episodeLabel(ep):show.name+' · S'+season.number+' E'+ep.number);
+episodePosition(e)+'  ·  \u2067'+e.title+'\u2069'+(e.cues.length?'':'  ·  Video only');
+const position=show.playlistMenu?episodePosition(ep):'S'+season.number+' · E'+ep.number;
+document.title='OpenLevantine · Watch · '+(music?season.artist+' · '+episodeLabel(ep):
+  show.playlistMenu?show.name+' · '+season.title+' · '+position:show.name+' · S'+season.number+' E'+ep.number);
 main.innerHTML='<section class="watchLive wrap" aria-label="Watch">'+
 '<div class="watchTop"><div class="watchMenus" id="watchMenus" role="group" aria-label="Choose what to watch">'+
 '<div class="seriesTitle">'+icon('watch',21)+menu('series','Series',catalog.map(s=>s.name),program)+'</div>'+
-menu('season',music?'Artist':'Season',show.seasons.map(s=>music?s.artist:'Season '+s.number),seasonIndex)+
+menu('season',music?'Artist':show.playlistMenu?'Playlist':'Season',show.seasons.map(s=>s.title||(music?s.artist:'Season '+s.number)),seasonIndex)+
 menu('episode',music?'Song title':'Episode',season.episodes.map(episodeLabel),episodeIndex)+'</div>'+
-'<div id="watchSummary" hidden>'+icon('watch',17)+'<span>'+esc(show.name)+'</span><b>'+esc(music?season.artist:'S'+season.number+' · E'+ep.number)+'</b><bdi dir="rtl" lang="ar">'+esc(ep.title)+'</bdi>'+(music?'<span>'+esc(ep.transliteration)+'</span>':'')+'</div>'+
+'<div id="watchSummary" hidden>'+icon('watch',17)+'<span>'+esc(show.name)+'</span><b>'+esc(music?season.artist:position)+'</b><bdi dir="rtl" lang="ar">'+esc(ep.title)+'</bdi>'+(music?'<span>'+esc(ep.transliteration)+'</span>':'')+'</div>'+
 '<button type="button" id="watchFold"></button></div>'+
 '<div class="watchGrid"><div class="watchFilm"><div id="screen"></div>'+
+(ep.captionSource?'<p class="watchTranslation"><a href="'+esc(season.url)+'" target="_blank" rel="noopener noreferrer">'+esc(show.credit)+'</a> <span>· '+esc(ep.captionSource)+'</span></p>':'')+
 (ep.englishTranslation?'<p class="watchTranslation"><a href="'+esc(ep.englishTranslation.url)+'" target="_blank" rel="noopener noreferrer">English translation</a>'+(ep.englishTranslation.credit?' <span>· '+esc(ep.englishTranslation.credit)+'</span>':'')+'</p>':'')+
 '<div class="bar">'+keyedControl(btn('prev','Previous caption (A)','prev'),'A')+keyedControl(btn('replay','Replay caption (S)','repeat'),'S')+keyedControl(btn('toggle','Play','play','bigPlay'),'Space')+keyedControl(btn('next','Next caption (D)','next'),'D')+
 '<select id="speed" aria-label="Playback speed">'+[.5,.75,1,1.25,1.5,1.75,2].map(s=>'<option '+(s===playSpeed?'selected':'')+' value="'+s+'">'+s+'×</option>').join('')+'</select></div>'+
@@ -1309,8 +1319,9 @@ const [ms,,arText,english]=captionList()[index];
 $('#cueTime').textContent=timeStr(ms/1000);
 const number=$('#cueNumber');
 if(document.activeElement!==number)number.value=String(index+1);
-const linkedPhrases=activeSeason().lookup?.linkedPhrases?.[watchLineKey()];
-$('#cue').innerHTML='<div class="arabtext" dir="rtl" lang="ar">'+(lexReady?tokens([arText],0,linkedPhrases):esc(arText))+'</div>'+
+const season=activeSeason(),linkedPhrases=season.lookup?.linkedPhrases?.[watchLineKey()];
+const tokenLine=season.reviewedLookupOnly?[arText,null,null,[]]:[arText];
+$('#cue').innerHTML='<div class="arabtext" dir="rtl" lang="ar">'+(lexReady?tokens(tokenLine,0,linkedPhrases):esc(arText))+'</div>'+
 (english?'<p class="cueEnglish" lang="en" dir="ltr">'+esc(english)+'</p>':'');
 if(!lexReady)$('#cueMessage').innerHTML=waitForDictionary();
 else $('#cueMessage').textContent=listOfHits.get(0)?.length?'Select an underlined word to see its meaning.':'';
@@ -1336,11 +1347,12 @@ let local=sheet.lines?.[watchLineKey()]?.[text];
 if(Array.isArray(local)){
 local=local[at];
 }
-if(local===null)return [];
+if(local===null||activeSeason().reviewedLookupOnly&&local==null)return [];
 const pref=local??sheet.words?.[text]??sheet.words?.[plain(text)];
 if(pref==null)return candidates;
 const i=byId(pref);
 if(i==null)return local==null?candidates:[];
+if(activeSeason().reviewedLookupOnly)return [candidates.find(hit=>hit.i===i)??{i}];
 if(candidates[0]?.i===i)return candidates;
 return [candidates.find(hit=>hit.i===i)??{i},...candidates.filter(hit=>hit.i!==i)];
 }
@@ -1948,7 +1960,7 @@ if(a==='allwords')$('.vocab')?.classList.add('mobilelist');break
 case 'auto':$('[data-switch=auto]')?.click();break
 }
 }
-const assetsOL={"heads":"assets/heads-8ed7e312509d.bin","forms":"assets/forms-e42cdde93169.bin","watch":"assets/season-471f18e4c3a9.json"};
+const assetsOL={"heads":"assets/heads-8ed7e312509d.bin","forms":"assets/forms-e42cdde93169.bin","watch":"assets/season-f8dc7d7fd0e4.json"};
 let lexReady=false,lexFailed=false,lexRequest=null,watchRequest=null;
 let lastSubmit=null, composingOL=false;
 const pauseIndex=()=>new Promise(resolve=>{
