@@ -2,6 +2,8 @@
 from collections import deque
 from html.parser import HTMLParser
 import json
+import hashlib
+import re
 from pathlib import Path
 import struct
 import sys
@@ -48,7 +50,31 @@ class Document(HTMLParser):
                 self.links.append(target)
 
 
+def check_mobile(site):
+    folder=site/'mobile/v1'
+    manifest=json.loads((folder/'manifest.json').read_bytes())
+    assert manifest['schema']==1 and 0<len(manifest['blocks'])<=512
+    payload=hashlib.sha256()
+    for i,key in enumerate(manifest['blocks']):
+        assert re.fullmatch('[0-9a-f]{64}',key)
+        block=(folder/(key+'.txt')).read_bytes()
+        assert 0<len(block)<=8388608 and hashlib.sha256(block).hexdigest()==key
+        if i:payload.update(b'\n')
+        payload.update(block)
+    assert payload.hexdigest()==manifest['revision']
+    # Exclude SEO assets added after the public web and app packages were built.
+    assets=[p for p in (site/'assets').iterdir()
+            if re.fullmatch(r'(coffee|embroidery|forms|heads|season|watch)-[0-9a-f]{12}\.\w+',p.name)]
+    h=hashlib.sha256()
+    for p in sorted(assets+list((site/'data').glob('*.js'))):
+        h.update(p.relative_to(site).as_posix().encode()+b'\0'+hashlib.sha256(p.read_bytes()).digest())
+    assert h.hexdigest()==manifest['web'], 'Regenerate the mobile feed for these web assets'
+    home=(site/'index.html').read_text()
+    assert all(p.name in home for p in assets if p.name.startswith(('heads-','forms-','season-','watch-')))
+    print('Verified mobile dictionary and Watch revision',manifest['revision'])
+
 def check(site):
+    check_mobile(site)
     domain = (site / 'CNAME').read_text().strip()
     origin = f'https://{domain}'
     sitemap = site / 'sitemap.xml'

@@ -279,7 +279,7 @@ def sources(maknuune, wiktionary, references, audio, participle_table, extra_cre
             + credit(LICENSE, 'CC BY-SA 4.0') + '.</p></details>')
 
 
-def render_record(head, record, sounds, roots):
+def render_record(head, record, sounds, roots, targets):
     word, pron, pos, _, root, _, record_id, legacy_ids = head[:8]
     definitions, forms, audio, extra, maknuune, wiki, tables, inferred, refs, genders = record[:10]
     construct, participle_source = (record[10:] + [None, None])[:2]
@@ -288,7 +288,10 @@ def render_record(head, record, sounds, roots):
                                if role != 'phrase' and role not in PARTICIPLE_ROLES
                                and (a != word or (t and t != pron) or (len(note) > 1 and note[1]))))
     def form_link(word, target):
-        return link(word_url(slug(word)) + '#' + quote(target, safe=''), ar(word)) if target else ar(word)
+        if not target:return ar(word)
+        # A merged spelling may only be a redirect. Link to the actual entry ID.
+        url = word_url(targets[target]) + '#' if target in targets else '/#dictionary?id='
+        return link(url + quote(target, safe=''), ar(word))
 
     participles = {}
     if pos == 'Verb':
@@ -322,7 +325,7 @@ def render_record(head, record, sounds, roots):
     anchors = ''.join(f'<span id="{escape(ident)}"></span>' for ident in legacy_ids)
     content = [f'<section class="record" id="{escape(record_id)}">{anchors}<h2>{ar(word)}'
                + (f' <span class="pron">{escape(roman(pron))}</span>' if pron else '') + '</h2>']
-    for spelling, reading, note in (head[9] if len(head)>9 else []):
+    for spelling, reading, note, *_ in (head[9] if len(head)>9 else []):
         suffix = f' ({escape(note)})' if note else ''
         content.append(f'<p class="muted">{ar(spelling)} {escape(roman(reading))}{suffix}</p>')
     if len(record) > 13 and record[13]:
@@ -364,7 +367,7 @@ def render_record(head, record, sounds, roots):
     return '\n'.join(content)
 
 
-def render_word(title_word, entries, sounds, roots):
+def render_word(title_word, entries, sounds, roots, targets):
     glosses = list(dict.fromkeys(gloss for _, record in entries for gloss, phrase, _ in record[0]
                                  if gloss.strip() and not phrase and gloss != 'see phrases'))
     if not glosses:
@@ -379,7 +382,7 @@ def render_word(title_word, entries, sounds, roots):
         content.append('<ul class="jump" aria-label="Entries">' + ''.join(
             f'<li>{link("#" + quote(h[6], safe=""), ar(h[0]) + " " + escape(roman(h[1]) or h[2]) + " · " + escape(h[2]))}</li>'
             for h, _ in entries) + '</ul>')
-    content.extend(render_record(h, record, sounds, roots) for h, record in entries)
+    content.extend(render_record(h, record, sounds, roots, targets) for h, record in entries)
     return heading + ' – Meaning in Levantine Arabic', f'{heading} in Levantine Arabic. {summary}', '\n'.join(content)
 
 
@@ -579,6 +582,7 @@ def write_blog(site, origin, post):
                         '<meta name="twitter:card" content="summary_large_image">\n'
                         f'<script type="application/ld+json">{json_ld}</script>\n</head>', 1)
     html = html.replace('href="#dictionary" class="logo"', 'href="/#dictionary" class="logo"', 1)
+    html = html.replace('href="assets/watch-', 'href="/assets/watch-')
     html = html.replace(study_nav(), study_nav(blog=True), 1)
     html = re.sub(r'<main id="main">.*?</main>', lambda _: '<main id="main">' + blog_article(post) + '</main>', html, count=1, flags=re.S)
     # The article is static. Its anchor links should not start the dictionary router.
@@ -621,7 +625,8 @@ def update_home(site, origin):
     # Outside the router's main element so it survives client-side navigation.
     replace('<span>OpenLevantine</span><button data-act="credits">',
             '<span>OpenLevantine</span><a href="/dictionary/">Browse dictionary</a><button data-act="credits">')
-    replace(r'/\* /OL-styles \*/', '@media(max-width:420px){nav,header:has(#quick:not(:empty)) nav{gap:clamp(12px, 5vw, 24px)}}\n/* /OL-styles */')
+    # Watch CSS may have been extracted into a versioned stylesheet.
+    replace(r'</style>', '@media(max-width:420px){nav,header:has(#quick:not(:empty)) nav{gap:clamp(12px, 5vw, 24px)}}\n</style>')
     html = html.replace('<link rel="canonical"', '<meta property="og:type" content="website">\n'
                         f'<meta property="og:title" content="{escape(SITE_TITLE)}">\n'
                         f'<meta property="og:description" content="{escape(SITE_DESC)}">\n'
@@ -674,8 +679,9 @@ def build(site):
     urls.extend(('/blog/', write_blog(site, origin, post)))
     home = site / 'index.html'
     home.write_text(with_web_analytics(home.read_text(encoding='utf-8')), encoding='utf-8')
+    targets={ident:key for key, entries in groups.items() for h,_ in entries for ident in [h[6], *h[7]]}
     for key, entries in sorted(groups.items()):
-        write(word_url(key), *render_word(plain(entries[0][0][0]), entries, sounds, roots),
+        write(word_url(key), *render_word(plain(entries[0][0][0]), entries, sounds, roots, targets),
               entries=entries, browse=navigation[key])
     if len(urls) > 50_000:
         raise ValueError('Split the sitemap before exceeding 50,000 URLs.')
